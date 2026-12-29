@@ -179,12 +179,12 @@
     <p class="panel-lede">Every category below is real where free/BYOK allows. Anything needing a connected account, phone number, domain registrar or payment provider is marked <strong>connect-required</strong> — never faked.</p>
     <div class="feat-grid" id="feature-matrix"></div>
 
-    <h3>Clerk auth (optional, GitHub Student Pack)</h3>
-    <p class="fineprint">Redeem Clerk Pro in the GitHub Student Developer Pack, create a Clerk application, paste its <strong>publishable</strong> key (pk_…) here or set <code>CLERK_PUBLISHABLE_KEY</code> on the backend. Never paste a secret key (sk_…) in a browser. No Clerk = local backend auth still works.</p>
+    <h3>Clerk auth (on by default)</h3>
+    <p class="fineprint">Launchable's Clerk app (GitHub/Google/email sign-in) loads automatically — no setup. Advanced: override with your own <strong>publishable</strong> key (pk_…) or set <code>CLERK_PUBLISHABLE_KEY</code> on the backend; Clear returns to the default. Never paste a secret key (sk_…) in a browser. Local backend auth also still works.</p>
     <div class="byok-grid">
       <label>Clerk publishable key<input id="clerk-key" type="text" placeholder="pk_test_…" spellcheck="false" autocomplete="off"></label>
       <div class="byok-actions"><button type="button" class="smash" id="clerk-save">Save + load Clerk</button>
-      <button type="button" class="smash smash-danger" id="clerk-clear">Clear</button></div>
+      <button type="button" class="smash smash-danger" id="clerk-clear">Clear override</button></div>
       <div id="clerk-signin"></div><div id="clerk-user"></div>
       <p class="byok-result" id="clerk-result" role="status"></p>
     </div>

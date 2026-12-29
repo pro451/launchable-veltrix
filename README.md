@@ -32,7 +32,7 @@ Open `index.html` in a browser, or serve the folder:
 `python3 -m http.server 8000 --directory ~/workspace/launchable`
 
 ## Test
-`node --test 'tests/*.test.js'` — 26 tests (generator + BYOK + backend + platform).
+`node --test 'tests/*.test.js'` — generator + BYOK + backend + platform + Vercel handler tests.
 
 ## Backend (optional, zero dependencies)
 `server.js` — Node 18+ stdlib only, no npm install needed. Serves the
@@ -57,7 +57,7 @@ unchanged. Logged in: launches save projects, finished Vex drafts save as
 tasks, model calls use the proxy with direct/demo fallback.
 
 Run: `AUTH_SECRET=<long-random> npm start` → http://localhost:8787
-Env: see `.env.example`. Tests: `npm test` — 26 tests incl. proof the
+Env: see `.env.example`. Tests: `npm test` incl. proof the
 provider key and plaintext password never reach the DB file.
 
 ## Deploy (honest limits)
@@ -73,6 +73,16 @@ provider key and plaintext password never reach the DB file.
   months via Student Pack), but it does not run this Node server as-is;
   using it means rewriting data layer to Appwrite SDK + a separate host
   for the BYOK proxy. Not wired up here.
+- **Vercel** (`vercel.json` + `api/index.js` included): free serverless
+  deploy — import the GitHub repo in Vercel, framework preset "Other", no
+  build command. Static frontend is served from root; `/api/*` rewrites to
+  the Node function exporting `server.js`'s handler. Set `AUTH_SECRET`
+  (long random) in Vercel env or login tokens break across cold starts.
+  Honest limit: the JSON DB writes to `/tmp`, which is ephemeral and
+  per-instance on Vercel — accounts/projects can vanish on redeploy or
+  scale-out. Fine for demo/pilot; move to a real DB (Neon/Supabase/Appwrite)
+  before real users. BYOK proxy works serverless (45s provider timeout,
+  under Vercel function limits on free tier for typical calls).
 - **Docker** (`Dockerfile`): `docker build -t launchable . && docker run
   -p 8787:8787 -v launchable-data:/data -e AUTH_SECRET=... launchable` —
   volume keeps the JSON DB. Any VPS/own machine works the same way.
@@ -93,10 +103,14 @@ social posting, email sending/inbox, AI phone number, domain purchase/DNS,
 Gmail/Calendar/Sheets/Slack/Notion/HubSpot OAuth. Drafts and records work now;
 connecting those accounts is the unlock.
 
-**Clerk auth:** redeem Clerk Pro via GitHub Student Developer Pack → create
-Clerk app → paste **publishable** key (`pk_…`) in the Platform panel or set
-`CLERK_PUBLISHABLE_KEY` on backend (`GET /api/config` serves it). Secret keys
-(`sk_…`) are rejected in the browser. No Clerk = local scrypt/HMAC auth.
+**Clerk auth (on by default):** the Launchable Clerk app (Development
+instance, Email/Google/GitHub, created on the GitHub Student Pack account)
+is wired in — publishable key `pk_test_cXVhbGl0eS1qYWNrYWwtMzc2OS5jbGVyay5hY2NvdW50cy5kZXYk` is the frontend default
+(`clerk.js` `DEFAULT_PUBLISHABLE_KEY`) and backend default
+(`GET /api/config` serves it). Override per-browser in the Platform panel or
+per-deploy with `CLERK_PUBLISHABLE_KEY` (use a `pk_live_…` key + custom SSO
+credentials for production). Secret keys (`sk_…`) are rejected in the
+browser. Local scrypt/HMAC auth remains as fallback.
 
 **New APIs:** `GET /api/config`, `GET /api/features`, CRUD
 `/api/businesses|products|orders|integrations|events`, `GET /api/analytics`,

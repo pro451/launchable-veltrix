@@ -179,17 +179,21 @@
       var biz={name:bizName(),idea:$('idea-input').value,brand:state.brand};
       state.businesses.push(biz); save(); sync('businesses',biz); msg('analytics-note','Business saved locally'+(backend()?' + backend.':'. Connect backend to sync.')); });
     // Clerk
-    var clerkKey=window.LaunchableClerk.load(localStorage);
-    if(clerkKey) $('clerk-key').value=clerkKey;
-    var b=backend(); if(b) b.config().then(function(c){ if(c.clerkPublishableKey && !clerkKey){ $('clerk-key').value=c.clerkPublishableKey; msg('clerk-result','Clerk publishable key loaded from backend config.'); } }).catch(function(){});
+    var clerkSaved=window.LaunchableClerk.load(localStorage);
+    var clerkKey=window.LaunchableClerk.resolve(localStorage);
+    $('clerk-key').value=clerkKey;
+    msg('clerk-result',clerkSaved?'Clerk on (your saved publishable key). Loading…':'Clerk on by default (Launchable app, GitHub/Google/email). Loading…');
+    var b=backend(); if(b && !clerkSaved) b.config().then(function(c){ if(c.clerkPublishableKey && c.clerkPublishableKey!==clerkKey){ clerkKey=c.clerkPublishableKey; $('clerk-key').value=clerkKey; window.LaunchableClerk.mount(clerkKey,{signIn:$('clerk-signin'),userButton:$('clerk-user')}).catch(function(e){ msg('clerk-result',e.message); }); } }).catch(function(){});
     $('clerk-save').addEventListener('click',function(){
       try{ var k=window.LaunchableClerk.save(localStorage,$('clerk-key').value); msg('clerk-result','Publishable key saved in browser. Loading Clerk…');
         window.LaunchableClerk.mount(k,{signIn:$('clerk-signin'),userButton:$('clerk-user')})
           .then(function(){ msg('clerk-result','Clerk loaded. Sign in above, or keep using local auth below.'); })
           .catch(function(e){ msg('clerk-result',e.message); });
       }catch(e){ msg('clerk-result',e.message); } });
-    $('clerk-clear').addEventListener('click',function(){ window.LaunchableClerk.clear(localStorage); $('clerk-key').value=''; msg('clerk-result','Clerk key cleared. Local auth still works.'); });
-    if(clerkKey) window.LaunchableClerk.mount(clerkKey,{signIn:$('clerk-signin'),userButton:$('clerk-user')}).catch(function(e){ msg('clerk-result',e.message); });
+    $('clerk-clear').addEventListener('click',function(){ window.LaunchableClerk.clear(localStorage); clerkKey=window.LaunchableClerk.DEFAULT_PUBLISHABLE_KEY; $('clerk-key').value=clerkKey; msg('clerk-result','Override cleared — back to default Launchable Clerk app. Local auth also works.'); window.LaunchableClerk.mount(clerkKey,{signIn:$('clerk-signin'),userButton:$('clerk-user')}).catch(function(e){ msg('clerk-result',e.message); }); });
+    window.LaunchableClerk.mount(clerkKey,{signIn:$('clerk-signin'),userButton:$('clerk-user')})
+      .then(function(){ msg('clerk-result','Clerk loaded. Sign in with GitHub/Google/email above, or keep using local auth below.'); })
+      .catch(function(e){ msg('clerk-result',e.message); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
   window.LaunchablePlatform={CATEGORIES:CATEGORIES,logoSvg:logoSvg,draft:draft,_state:function(){return state;}};

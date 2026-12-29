@@ -10,12 +10,13 @@ const crypto = require('crypto');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 8787);
-const DATA_FILE = process.env.DATA_FILE || path.join(ROOT, 'data', 'db.json');
+const DATA_FILE = process.env.DATA_FILE ||
+  (process.env.VERCEL ? '/tmp/launchable-db.json' : path.join(ROOT, 'data', 'db.json'));
 const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('hex');
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 const ALLOW_LOCAL_PROVIDER = process.env.ALLOW_LOCAL_PROVIDER === '1';
-const CLERK_PUBLISHABLE_KEY = process.env.CLERK_PUBLISHABLE_KEY || ''; // publishable only, never secret
+const CLERK_PUBLISHABLE_KEY = process.env.CLERK_PUBLISHABLE_KEY || 'pk_test_cXVhbGl0eS1qYWNrYWwtMzc2OS5jbGVyay5hY2NvdW50cy5kZXYk'; // publishable only, never secret; env overrides for pk_live_
 const MAX_BODY = 256 * 1024;
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 
@@ -157,7 +158,7 @@ const FEATURE_CATEGORIES = [
 /* ---------------- routes ---------------- */
 async function api(req, res, url) {
   const p = url.pathname;
-  const ip = req.socket.remoteAddress || 'unknown';
+  const ip = (req.socket && req.socket.remoteAddress) || req.headers['x-forwarded-for'] || 'unknown';
   const limited = (name, limit, mins) => rateLimited(ip + ':' + name, limit, mins * 60000);
 
   if (p === '/api/health' && req.method === 'GET') {
@@ -372,7 +373,10 @@ function serveStatic(req, res, url) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+// Request handler shared by the long-running server and Vercel serverless
+// (api/index.js). On Vercel the JSON DB lives in /tmp: ephemeral per instance,
+// so set AUTH_SECRET in env and use a real DB before real users.
+async function handler(req, res) {
   const started = Date.now();
   const url = new URL(req.url, 'http://localhost');
   res.on('finish', () => console.log(req.method, url.pathname, res.statusCode, (Date.now() - started) + 'ms')); // never headers/bodies
@@ -385,9 +389,10 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     return send(res, e.status || 500, { error: e.status ? e.message : 'Server error' });
   }
-});
+}
+const server = http.createServer(handler);
 
 if (require.main === module) {
   server.listen(PORT, () => console.log('Launchable backend on :' + PORT + ' data=' + DATA_FILE));
 }
-module.exports = { server, providerUrlAllowed, hashPassword, verifyPassword, sanitizeItem, FEATURE_CATEGORIES };
+module.exports = { server, handler, providerUrlAllowed, hashPassword, verifyPassword, sanitizeItem, FEATURE_CATEGORIES, CLERK_PUBLISHABLE_KEY };
