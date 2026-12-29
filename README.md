@@ -13,8 +13,9 @@ code, branding, footage or script from any other platform.
   Together, Mistral, local Ollama, or any OpenAI-compatible endpoint. Pick a
   provider, paste key, test connection, Vex writes with your model. No key =
   instant built-in writing. Provider failure = built-in fallback, labelled on the card.
-- Command palette (⌘K / Ctrl K), magnetic tactile "smash" buttons, marquee,
-  sticker tags — electric brutalist-editorial UI, distinct from Aegis.
+- Minimal UI: white, black, one blue accent, lots of space. Command palette
+  (⌘K / Ctrl K). Flow: 1 Account (Clerk GitHub/Google/email instant buttons)
+  → 2 Tell Vex → 3 API key (BYOK) → 4 Launch dashboard.
 
 **Key safety:** the key is stored only in the browser (localStorage
 `launchable.byok.v1`), shown masked, sent only as an Authorization header to the
@@ -26,6 +27,19 @@ CORS support (OpenRouter/Ollama usually fine); token billing is the user's.
 
 hosting, connected accounts, approval on every send, adult account holder for
 payments/ad accounts.
+
+## Install
+
+```bash
+npx launchable-veltrix          # CLI/server, http://localhost:8787
+npm i -g launchable-veltrix     # then: launchable --port 8787
+```
+
+Windows: download `launchable.exe` from the GitHub Releases page and run it —
+no Node install needed. Data + auth secret persist next to the exe
+(`launchable-data.json`, `.launchable-secret`). Set `MONGODB_URI` for Atlas.
+
+Live: https://launchable-veltrix.vercel.app/ · https://pro451.github.io/launchable-veltrix/
 
 ## Run
 Open `index.html` in a browser, or serve the folder:

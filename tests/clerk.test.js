@@ -20,12 +20,18 @@ test('loader uses data attribute + instance, never constructor or generic CDN',(
   assert.match(src,/launchable:clerk-error/);
 });
 
-test('flow fallback only on real error, with retry, no 6s timer',()=>{
-  const flow=read('flow.js');
-  assert.match(flow,/launchable:clerk-error/);
-  assert.match(flow,/flow-clerk-retry/);
-  assert.match(flow,/Loading Clerk sign-in/);
-  assert.ok(!flow.includes('}, 6000)'),'short timer replaced still-loading sign-in');
+test('instant own auth buttons, no stuck loading',()=>{
+  const flow=read('flow.js'), html=read('index.html'), src=read('clerk.js');
+  assert.match(html,/data-clerk-provider="github"/);
+  assert.match(html,/data-clerk-provider="google"/);
+  assert.match(html,/data-clerk-provider="email"/);
+  assert.ok(!flow.includes('Loading Clerk sign-in'),'no loading placeholder');
+  assert.match(flow,/signInWith/);
+  assert.match(src,/authenticateWithRedirect/);
+  assert.match(src,/oauth_github/); assert.match(src,/oauth_google/);
+  assert.match(src,/hostedSignInUrl/);
+  assert.equal(Clerk.hostedSignInUrl(Clerk.DEFAULT_PUBLISHABLE_KEY,'https://x.test/'),
+    'https://quality-jackal-3769.clerk.accounts.dev/sign-in?redirect_url=https%3A%2F%2Fx.test%2F');
 });
 
 test('index cache-busts clerk scripts',()=>{
@@ -33,4 +39,4 @@ test('index cache-busts clerk scripts',()=>{
   assert.match(html,/clerk\.js\?v=/); assert.match(html,/flow\.js\?v=/);
 });
 
-test('core3 v6 + width overflow guard',()=>{const src=read('clerk.js');assert.match(src,/clerk-js@6/);assert.ok(!src.includes('clerk-js@5'));assert.match(src,/maxWidth:'440px'/);const css=read('styles.css');assert.match(css,/\.cl-rootBox/);assert.match(css,/overflow-wrap:anywhere/);});
+test('core3 v6 + width overflow guard',()=>{const src=read('clerk.js');assert.match(src,/clerk-js@6/);assert.ok(!src.includes('clerk-js@5'));const css=read('styles.css');assert.match(css,/\.cl-rootBox/);assert.match(css,/overflow-wrap:anywhere/);});

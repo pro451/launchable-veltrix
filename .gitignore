@@ -1,3 +1,9 @@
 data/
 .env
 node_modules/
+dist/
+.exe-build/
+scripts/assets.generated.js
+*.png
+launchable-data.json
+.launchable-secret

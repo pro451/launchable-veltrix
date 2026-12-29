@@ -186,17 +186,17 @@
     var clerkSaved=window.LaunchableClerk.load(localStorage);
     var clerkKey=window.LaunchableClerk.resolve(localStorage);
     $('clerk-key').value=clerkKey;
-    msg('clerk-result',clerkSaved?'Clerk on (your saved publishable key). Loading…':'Clerk on by default (Launchable app, GitHub/Google/email). Loading…');
+    msg('clerk-result',clerkSaved?'Clerk on (your saved publishable key).':'Clerk on by default (Launchable app, GitHub/Google/email).');
     var b=backend(); if(b && !clerkSaved) b.config().then(function(c){ if(c.clerkPublishableKey && c.clerkPublishableKey!==clerkKey){ clerkKey=c.clerkPublishableKey; $('clerk-key').value=clerkKey; window.LaunchableClerk.mount(clerkKey,{signIn:$('flow-clerk-signin')||$('clerk-signin'),userButton:$('flow-clerk-user')||$('clerk-user')}).catch(function(e){ msg('clerk-result',e.message); }); } }).catch(function(){});
     $('clerk-save').addEventListener('click',function(){
-      try{ var k=window.LaunchableClerk.save(localStorage,$('clerk-key').value); msg('clerk-result','Publishable key saved in browser. Loading Clerk…');
+      try{ var k=window.LaunchableClerk.save(localStorage,$('clerk-key').value); msg('clerk-result','Publishable key saved in browser.');
         window.LaunchableClerk.mount(k,{signIn:$('flow-clerk-signin')||$('clerk-signin'),userButton:$('flow-clerk-user')||$('clerk-user')})
-          .then(function(){ msg('clerk-result','Clerk loaded. Sign in above, or keep using local auth below.'); })
+          .then(function(){ msg('clerk-result','Clerk ready. Use the GitHub/Google/email buttons, or local auth below.'); })
           .catch(function(e){ msg('clerk-result',e.message); });
       }catch(e){ msg('clerk-result',e.message); } });
     $('clerk-clear').addEventListener('click',function(){ window.LaunchableClerk.clear(localStorage); clerkKey=window.LaunchableClerk.DEFAULT_PUBLISHABLE_KEY; $('clerk-key').value=clerkKey; msg('clerk-result','Override cleared — back to default Launchable Clerk app. Local auth also works.'); window.LaunchableClerk.mount(clerkKey,{signIn:$('flow-clerk-signin')||$('clerk-signin'),userButton:$('flow-clerk-user')||$('clerk-user')}).catch(function(e){ msg('clerk-result',e.message); }); });
     window.LaunchableClerk.mount(clerkKey,{signIn:$('flow-clerk-signin')||$('clerk-signin'),userButton:$('flow-clerk-user')||$('clerk-user')})
-      .then(function(){ msg('clerk-result','Clerk loaded. Sign in with GitHub/Google/email above, or keep using local auth below.'); })
+      .then(function(){ msg('clerk-result','Clerk ready. Use the GitHub/Google/email buttons, or local auth below.'); })
       .catch(function(e){ msg('clerk-result',e.message); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();

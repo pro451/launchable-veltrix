@@ -364,10 +364,16 @@ async function api(req, res, url) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8' };
-const STATIC_OK = new Set(['index.html', 'styles.css', 'app.js', 'byok.js', 'generator.js', 'backend.js', 'platform.js', 'clerk.js', 'README.md']);
+const STATIC_OK = new Set(['index.html', 'styles.css', 'app.js', 'byok.js', 'generator.js', 'backend.js', 'platform.js', 'clerk.js', 'flow.js', 'ui.js', 'README.md']);
 function serveStatic(req, res, url) {
   let name = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
   if (!STATIC_OK.has(name)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+  const embedded = global.__LAUNCHABLE_ASSETS__;
+  if (embedded && embedded[name] != null) {
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(name)] || 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
+    return res.end(req.method === 'HEAD' ? undefined : embedded[name]);
+  }
   fs.readFile(path.join(ROOT, name), (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(name)] || 'application/octet-stream',

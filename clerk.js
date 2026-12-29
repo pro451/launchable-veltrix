@@ -77,16 +77,40 @@
     return loadPromise;
   }
 
+  // Clerk hosted account portal (works even if Clerk JS never loads).
+  function hostedSignInUrl(publishableKey, redirectUrl){
+    var d=frontendApi(publishableKey); if(!d) return '';
+    var u='https://'+d+'/sign-in';
+    if(redirectUrl) u+='?redirect_url='+encodeURIComponent(redirectUrl);
+    return u;
+  }
+  var STRATEGIES={github:'oauth_github',google:'oauth_google'};
+  // Instant own buttons: try authenticateWithRedirect, but NEVER hang —
+  // after 4s (or any error) fall back to the hosted sign-in page redirect.
+  function signInWith(publishableKey, provider, btn){
+    var here=(typeof window!=='undefined'&&window.location)?window.location.href:'';
+    var hosted=hostedSignInUrl(publishableKey, here);
+    function goHosted(){ if(hosted&&typeof window!=='undefined') window.location.href=hosted; }
+    if(btn){ btn.disabled=true; btn.dataset.label=btn.textContent; btn.textContent='Opening…'; }
+    if(provider==='email'||!STRATEGIES[provider]){ goHosted(); return Promise.resolve('hosted'); }
+    var raced=false;
+    var timer=setTimeout(function(){ raced=true; goHosted(); },4000);
+    return loadClerk(publishableKey).then(function(clerk){
+      if(raced) return 'hosted';
+      clearTimeout(timer);
+      if(clerk.user){ announce(clerk); return 'signed-in'; }
+      return clerk.client.signIn.authenticateWithRedirect({
+        strategy:STRATEGIES[provider], redirectUrl:here, redirectUrlComplete:here
+      }).then(function(){ return 'redirect'; });
+    }).catch(function(){ clearTimeout(timer); if(!raced) goHosted(); return 'hosted'; });
+  }
+
   function mount(publishableKey, els){
     els=els||{};
     if(!validPublishableKey(publishableKey)) return Promise.reject(new Error('No valid Clerk publishable key'));
     if(!scriptUrl(publishableKey)) return Promise.reject(new Error('Clerk publishable key does not decode to a Frontend API domain'));
     return loadClerk(publishableKey).then(function(clerk){
-      if(els.signIn&&!clerk.user&&mountedSignIn.indexOf(els.signIn)<0){
-        mountedSignIn.push(els.signIn);
-        els.signIn.innerHTML=''; // drop any "Loading…" placeholder
-        clerk.mountSignIn(els.signIn,{routing:'virtual',appearance:{elements:{rootBox:{width:'100%',maxWidth:'440px'},cardBox:{width:'100%',maxWidth:'100%'},card:{width:'100%',maxWidth:'100%',boxSizing:'border-box'}}}});
-      }
+      // No embedded widget: instant own GitHub/Google/email buttons (signInWith).
       if(els.userButton&&clerk.user&&mountedUser.indexOf(els.userButton)<0){
         mountedUser.push(els.userButton);
         clerk.mountUserButton(els.userButton);
@@ -95,5 +119,5 @@
       return clerk;
     });
   }
-  return {KEY:KEY,DEFAULT_PUBLISHABLE_KEY:DEFAULT_PUBLISHABLE_KEY,validPublishableKey:validPublishableKey,isSecretKey:isSecretKey,load:load,resolve:resolve,save:save,clear:clear,frontendApi:frontendApi,scriptUrl:scriptUrl,mount:mount};
+  return {KEY:KEY,DEFAULT_PUBLISHABLE_KEY:DEFAULT_PUBLISHABLE_KEY,validPublishableKey:validPublishableKey,isSecretKey:isSecretKey,load:load,resolve:resolve,save:save,clear:clear,frontendApi:frontendApi,scriptUrl:scriptUrl,mount:mount,hostedSignInUrl:hostedSignInUrl,signInWith:signInWith,loadClerk:loadClerk};
 });
