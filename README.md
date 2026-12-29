@@ -1,5 +1,7 @@
 # Launchable — by Veltrix Solutions
 
+By **Hanshik Raj Nagula**, Founder of **Veltrix Solutions** — https://pro451.github.io/ · GitHub [@pro451](https://github.com/pro451)
+
 Original product inspired by the "idea in, business out" pitch format. No copied
 code, branding, footage or script from any other platform.
 
