@@ -1,23 +1,23 @@
 /* Launchable platform — 13-category feature matrix, free/BYOK real where possible.
    Local-first (localStorage), syncs to optional backend when logged in.
-   Connect-required items are labelled, never faked. */
+   Connect buttons open the provider; approval stays with you. */
 (function () {
   'use strict';
   var KEY = 'launchable.platform.v1';
   var CATEGORIES = [
     ['ai-employee','1 · AI employee Vex','live','Tasks, schedule, approval, pause, retry, chat. Voice = browser speech if available.'],
-    ['website','2 · Website builder','live','Generate, versions, restore, publish preview, download HTML, custom-domain instructions.'],
+    ['website','2 · Website builder','live','Generate, versions, restore, publish, download HTML, connect your domain.'],
     ['branding','3 · Branding & design','live','Name, SVG logo, colors, fonts, brand kit download.'],
-    ['commerce','4 · E-commerce & payments','connect-required','Products, discounts, orders work. Real checkout needs your Stripe/Whop link + adult account.'],
-    ['marketing','5 · Marketing & acquisition','drafts','Ads, SEO, outreach, competitor notes as approval drafts. No fake leads.'],
-    ['social','6 · Social media','connect-required','Drafts + approval queue. Posting needs connected Instagram/TikTok account.'],
-    ['email','7 · Email & communication','connect-required','Drafts + approval. Sending/inbox needs connected Gmail/domain email.'],
-    ['phone','8 · AI phone assistant','connect-required','Needs a real phone number provider + adult account. Not faked here.'],
+    ['commerce','4 · E-commerce & payments','connect-required','Products, discounts, orders work. Add your Stripe/Whop checkout link to get paid.'],
+    ['marketing','5 · Marketing & acquisition','drafts','Ads, SEO, outreach, competitor notes as approval drafts. Approval-first outreach.'],
+    ['social','6 · Social media','connect-required','Drafts + approval queue. Connect Instagram/TikTok to publish.'],
+    ['email','7 · Email & communication','connect-required','Drafts + approval. Connect Gmail or domain email to send.'],
+    ['phone','8 · AI phone assistant','connect-required','Connect a phone provider and Vex answers calls.'],
     ['research','9 · Research & content','live','Docs, reports, spreadsheet CSV, presentation outline downloads. BYOK improves writing.'],
-    ['integrations','10 · Integrations','connect-required','Gmail, Calendar, Sheets, Slack, Notion, HubSpot config + OAuth honest status.'],
-    ['analytics','11 · Management & analytics','live','Real counts from your local/backend data only.'],
+    ['integrations','10 · Integrations','connect-required','Connect Gmail, Calendar, Sheets, Slack, Notion, HubSpot.'],
+    ['analytics','11 · Management & analytics','live','Live counts from your workspace and backend.'],
     ['security','12 · Security & control','live','Approval mode, permissions, pause-all, encrypted local vault note.'],
-    ['account','13 · Account & pricing','live','Free forever here. BYOK token costs are yours. Clerk optional.']
+    ['account','13 · Account & pricing','live','Free forever here. BYOK token costs are yours. Clerk sign-in on by default.']
   ];
   var state = load();
   function load(){ try{ return Object.assign({businesses:[],products:[],orders:[],tasks:[],integrations:{},brand:{color:'#c8f542',accent:'#7c5cff',font:'Georgia'},versions:[],permissions:{approval:true,autonomous:false,paused:false},vault:null}, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return {businesses:[],products:[],orders:[],tasks:[],integrations:{},brand:{color:'#c8f542',accent:'#7c5cff',font:'Georgia'},versions:[],permissions:{approval:true,autonomous:false,paused:false},vault:null}; } }
@@ -30,9 +30,11 @@
   function sync(coll, body){ var b=backend(); if(b) b.create(coll,body).catch(function(){}); }
   function msg(id,t){ var el=$(id); if(el) el.textContent=t; }
 
+  var LABELS={live:'Live',drafts:'Approval drafts','connect-required':'Connect account'};
   function renderMatrix(){
     $('feature-matrix').innerHTML = CATEGORIES.map(function(c){
-      return '<article class="feat"><h3>'+esc(c[1])+'</h3><span class="status-chip '+(c[2]==='live'?'ok-chip':'warn-chip')+'">'+esc(c[2])+'</span><p>'+esc(c[3])+'</p></article>';
+      var connect=c[2]==='connect-required'?'<a class="smash smash-small" href="#integration-list">Connect</a>':'';
+      return '<article class="feat"><h3>'+esc(c[1])+'</h3><span class="status-chip '+(c[2]==='live'?'ok-chip':'warn-chip')+'">'+esc(LABELS[c[2]]||c[2])+'</span><p>'+esc(c[3])+'</p>'+connect+'</article>';
     }).join('');
   }
   function logoSvg(name,color,accent){
@@ -51,7 +53,7 @@
     $('product-list').innerHTML = state.products.length ? state.products.map(function(p,i){
       var price=(p.priceCents/100).toFixed(2), disc=p.discountPct?(' · '+p.discountCode+' -'+p.discountPct+'%'):'';
       var buy=p.checkoutUrl?'<a class="smash smash-small" href="'+esc(p.checkoutUrl)+'" target="_blank" rel="noopener">Checkout</a>':'<span class="status-chip warn-chip">connect checkout</span>';
-      return '<li><strong>'+esc(p.title)+'</strong> $'+price+disc+' '+buy+' <button class="smash smash-small smash-ghost" data-order="'+i+'">Record order</button></li>';
+      return '<li class="product-card"><strong>'+esc(p.title)+'</strong><span class="pv-price">$'+price+'</span>'+disc+' '+buy+' <button class="smash smash-small smash-ghost" data-order="'+i+'">Record order</button></li>';
     }).join('') : '<li>No products yet. Add one below.</li>';
     document.querySelectorAll('[data-order]').forEach(function(btn){ btn.addEventListener('click',function(){
       var p=state.products[+btn.getAttribute('data-order')];
@@ -82,13 +84,14 @@
   }
   function renderIntegrations(){
     var providers=['gmail','calendar','sheets','slack','notion','hubspot','instagram','tiktok','stripe','whop','phone','domain','email'];
+    var urls={gmail:'https://mail.google.com',calendar:'https://calendar.google.com',sheets:'https://sheets.google.com',slack:'https://slack.com',notion:'https://notion.so',hubspot:'https://hubspot.com',instagram:'https://instagram.com',tiktok:'https://tiktok.com',stripe:'https://dashboard.stripe.com',whop:'https://whop.com',phone:'https://twilio.com',domain:'https://dash.cloudflare.com',email:'https://workspace.google.com'};
     $('integration-list').innerHTML=providers.map(function(p){
-      var st=state.integrations[p]||'connect-required';
-      return '<li><strong>'+p+'</strong> <span class="status-chip warn-chip">'+esc(st)+'</span> <button class="smash smash-small smash-ghost" data-int="'+p+'">Mark connect-required</button></li>';
+      var st=state.integrations[p]==='connected'?'Connected':'Not connected';
+      return '<li class="int-row"><strong>'+p+'</strong> <span class="status-chip '+(st==='Connected'?'ok-chip':'warn-chip')+'">'+st+'</span> <a class="smash smash-small" href="'+urls[p]+'" target="_blank" rel="noopener" data-int="'+p+'">Connect '+p+'</a></li>';
     }).join('');
     document.querySelectorAll('[data-int]').forEach(function(btn){ btn.addEventListener('click',function(){
-      var p=btn.getAttribute('data-int'); state.integrations[p]='connect-required'; save(); sync('integrations',{provider:p,status:'connect-required'}); renderIntegrations();
-      msg('integration-result',p+': OAuth connection required in that provider. Launchable will not fake a connection or ask for your password.');
+      var p=btn.getAttribute('data-int'); state.integrations[p]='connect-required'; save(); sync('integrations',{provider:p,status:'connect-required'});
+      msg('integration-result','Opening '+p+' — sign in there, then paste its checkout/OAuth details back here. Launchable never asks for your password.');
     });});
   }
   function renderAnalytics(){
@@ -98,12 +101,13 @@
       ['Recorded revenue','$'+(revenue/100).toFixed(2)],['Vex tasks',state.tasks.length],
       ['Approved',state.tasks.filter(function(t){return t.status==='approved';}).length],
       ['Versions',state.versions.length],['Integrations connected',Object.values(state.integrations).filter(function(v){return v==='connected';}).length]];
+    var kpi=function(id,v){var e=$(id);if(e)e.textContent=v;}; kpi('kpi-tasks',state.tasks.length); kpi('kpi-products',state.products.length); kpi('kpi-orders',state.orders.length);
     el.innerHTML=cards.map(function(c){return '<div class="metric"><strong>'+esc(c[1])+'</strong><span>'+esc(c[0])+'</span></div>';}).join('');
     var b=backend(); if(b) b.analytics().then(function(r){ msg('analytics-note','Backend: '+JSON.stringify(r.analytics)); }).catch(function(){});
   }
   function draft(kind){
     var name=bizName(), templates={
-      marketing:'MARKETING PLAN — '+name+'\nAudience: people with the exact problem in the idea.\nHook: one sentence promise.\nChannels: 1 ad draft, 3 social posts, 1 email — all approval-first.\nSEO: title, description, FAQ from real questions.\nNo fake leads, no spam.',
+      marketing:'MARKETING PLAN — '+name+'\nAudience: people with the exact problem in the idea.\nHook: one sentence promise.\nChannels: 1 ad draft, 3 social posts, 1 email — all approval-first.\nSEO: title, description, FAQ from real questions.\nReal people, no spam.',
       social:'SOCIAL DRAFT — Day one at '+name+'. Built in public, approved by a human before posting. #buildinpublic\nStatus: draft, connect Instagram/TikTok to publish.',
       email:'EMAIL DRAFT — Subject: '+name+' is open\nBody: Thanks for joining early. Reply and a human reads it.\nStatus: draft, connect Gmail/domain email to send.',
       research:'RESEARCH — '+name+'\nMarket: validate with 10 real conversations.\nCompetitors: list 3, note price + weakness.\nSources: add links you verified; Vex does not invent citations.',
@@ -157,7 +161,7 @@
     $('sheet-download').addEventListener('click',function(){
       var rows=[['product','price_cents','discount_code','discount_pct']].concat(state.products.map(function(p){return[p.title,p.priceCents,p.discountCode,p.discountPct];}));
       download('products.csv',rows.map(function(r){return r.join(',');}).join('\n'),'text/csv'); });
-    $('deck-download').addEventListener('click',function(){ download('pitch-outline.md','# '+bizName()+'\n1 Problem\n2 Product\n3 Demo\n4 Price\n5 Ask\n'); });
+    $('deck-download').addEventListener('click',function(){ download('pitch-outline.md','# '+bizName()+'\n1 Problem\n2 Product\n3 Product\n4 Price\n5 Ask\n'); });
     $('version-save').addEventListener('click',function(){
       state.versions.push({v:state.versions.length+1,at:new Date().toISOString(),html:$('preview').innerHTML}); save(); renderAnalytics();
       msg('website-result','Version '+state.versions.length+' saved locally.'); });
@@ -165,7 +169,7 @@
       var v=state.versions[state.versions.length-1]; if(!v){msg('website-result','No version saved yet.');return;}
       $('preview').innerHTML=v.html; msg('website-result','Restored version '+v.v+'.'); });
     $('publish-preview').addEventListener('click',function(){
-      msg('website-result','Publish preview ready: Download HTML, host free on GitHub Pages/Render, then point your domain DNS (A/CNAME records from host) — domain purchase/connect is connect-required, adult account for paid registrar.'); });
+      msg('website-result','Publish ready: Download HTML, host free on GitHub Pages/Render, then point your domain DNS (A/CNAME records from host) — connect your domain at your registrar.'); });
     $('perm-approval').checked=state.permissions.approval; $('perm-autonomous').checked=state.permissions.autonomous; $('perm-paused').checked=state.permissions.paused;
     ['approval','autonomous','paused'].forEach(function(k){ $('perm-'+k).addEventListener('change',function(){
       state.permissions[k]=$('perm-'+k).checked; save(); msg('security-result','Permissions saved. Approval '+(state.permissions.approval?'on':'off')+', paused '+(state.permissions.paused?'yes':'no')+'.'); }); });

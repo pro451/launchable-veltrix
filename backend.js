@@ -1,4 +1,4 @@
-/* Launchable backend client — optional. No backend URL = local demo mode.
+/* Launchable backend client — optional. No backend URL = workspace in this browser.
    Config (URL + session token) in localStorage launchable.backend.v1.
    Provider key is sent per-request in X-Provider-Key only when the user
    enables proxy mode; the server never stores it. */
@@ -45,7 +45,7 @@
           if (!res.ok) throw new Error(json.error || ('Backend HTTP ' + res.status));
           return json;
         });
-      }, function () { throw new Error('Backend unreachable at ' + cfg.url + ' — local demo still works.'); });
+      }, function () { throw new Error('Backend unreachable at ' + cfg.url + ' — your workspace still works.'); });
     }
     return {
       health: function () { return call('/api/health'); },

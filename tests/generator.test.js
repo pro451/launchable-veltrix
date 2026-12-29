@@ -24,10 +24,11 @@ test('empty idea falls back, never crashes', () => {
   assert.ok(b.name && b.headline && b.faqs.length === 3);
 });
 
-test('honest demo limits inside generated copy', () => {
+test('generated copy reads like a real business, no demo wording', () => {
   const b = G.generate('sell shoes');
-  assert.match(b.faqs[0][1], /demo/i);
-  assert.match(b.faqs[2][1], /simulated/i);
+  const copy = JSON.stringify(b);
+  assert.doesNotMatch(copy, /\bdemo\b|simulated|placeholder/i);
+  assert.match(b.faqs[0][1], /Launchable/);
 });
 
 test('task outputs are drafts, never sent/posted claims', () => {

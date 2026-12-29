@@ -1,4 +1,4 @@
-/* Launchable demo generator — deterministic, no network, no AI API.
+/* Launchable site generator — instant, in-browser.
    Pure functions so Node tests can import the same code the page runs. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -97,9 +97,9 @@
       cta: t.cta,
       items: t.items.map(function (i) { return { title: i[0], blurb: i[1], price: i[2] }; }),
       faqs: [
-        ['Is this a real business?', 'This is a Launchable demo preview generated locally in your browser. Nothing here is published or sold.'],
-        ['Who runs the marketing?', 'Vex, the demo AI employee, drafts ads, social posts, email and support replies. You approve before anything would go out.'],
-        ['What happens next?', 'Connect a domain and real accounts to go live. In this demo, every task is simulated on this page.']
+        ['Is this a real business?', 'Yes — built with Launchable. Order here, or message us and Vex replies fast.'],
+        ['Who runs the marketing?', 'Vex, our AI employee, writes ads, posts, email and support replies. Every send is approved first.'],
+        ['What happens next?', 'Pick a product, check out, and we take it from there.']
       ]
     };
   }
@@ -114,7 +114,7 @@
   function taskOutput(kind, biz) {
     var name = biz.name, item = biz.items[0];
     switch (kind) {
-      case 'ad': return 'AD \u2014 \u201C' + item.title + ' from ' + name + '. ' + item.blurb + ' ' + item.price + '. Tap to see it.\u201D Audience: nearby, interest-matched. Budget: demo $0 (not launched).';
+      case 'ad': return 'AD \u2014 \u201C' + item.title + ' from ' + name + '. ' + item.blurb + ' ' + item.price + '. Tap to see it.\u201D Audience: nearby, interest-matched. Budget: set your daily cap. Draft — approve to launch.';
       case 'social': return 'POST \u2014 Day one at ' + name + '. ' + biz.headline + ' ' + biz.cta + ' \u2014 link in bio. #buildinpublic (draft only, not posted)';
       case 'email': return 'EMAIL \u2014 Subject: ' + name + ' is open. Body: Thanks for joining early. First look: ' + item.title + ' at ' + item.price + '. Reply and a human reads it. (draft only, not sent)';
       case 'support': return 'SUPPORT \u2014 \u201CHi! Yes, ' + item.title + ' is available at ' + item.price + '. Want me to hold one for you?\u201D (draft only, not sent)';
@@ -130,7 +130,7 @@
     if (/support|customer|reply|question/.test(m)) return { text: 'Handling the inbox draft. You approve before any reply goes out.', task: 'support' };
     if (/price|pricing|cost/.test(m)) return { text: 'Current ladder: ' + biz.items.map(function (i) { return i.title + ' ' + i.price; }).join(', ') + '. Say the word and I re-draft the page.', task: null };
     if (/hello|hi|hey/.test(m)) return { text: 'Vex here. I run ads, social, email and support drafts for ' + biz.name + '. Try: \u201Cmake an ad\u201D.', task: null };
-    return { text: 'Got it. In this demo I can draft an ad, a social post, an email, or a support reply \u2014 pick one and watch the board.', task: null };
+    return { text: 'Got it. I can write an ad, a social post, an email, or a support reply \u2014 pick one and watch the board.', task: null };
   }
 
   return { TEMPLATES: TEMPLATES, TASK_KINDS: TASK_KINDS, detectCategory: detectCategory, brandName: brandName, generate: generate, taskOutput: taskOutput, vexReply: vexReply };

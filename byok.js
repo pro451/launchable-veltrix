@@ -1,7 +1,7 @@
 /* Launchable BYOK — bring your own key, any OpenAI-compatible provider.
    Key lives only in this browser (localStorage) and is sent only as an
    Authorization header to the base URL the user chose. No Launchable server
-   exists in this demo, so nothing else can receive it.
+   exists here, so nothing else can receive it.
    Pure helpers are exported for Node tests; network code takes fetchImpl. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -97,7 +97,7 @@
     if (status === 404) return 'Endpoint or model not found (HTTP 404). Check base URL ends with /v1 and the model name exists.';
     if (status === 429) return 'Rate limited or out of credit (HTTP 429).';
     if (status) return 'Provider error HTTP ' + status + '.';
-    return 'Could not reach the provider from the browser. This is often CORS: the provider must allow browser calls, or use OpenRouter / a local Ollama. Demo fallback still works.';
+    return 'Could not reach the provider from the browser. This is often CORS: the provider must allow browser calls, or use OpenRouter / a local Ollama. Built-in writing still works.';
   }
 
   function chat(cfg, messages, fetchImpl, opts) {

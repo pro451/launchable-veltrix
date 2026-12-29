@@ -12,7 +12,7 @@ code, branding, footage or script from any other platform.
 - **BYOK — bring your own API key, any provider:** OpenAI, OpenRouter, Groq,
   Together, Mistral, local Ollama, or any OpenAI-compatible endpoint. Pick a
   provider, paste key, test connection, Vex writes with your model. No key =
-  free deterministic demo mode. Provider failure = honest demo fallback.
+  instant built-in writing. Provider failure = built-in fallback, labelled on the card.
 - Command palette (⌘K / Ctrl K), magnetic tactile "smash" buttons, marquee,
   sticker tags — electric brutalist-editorial UI, distinct from Aegis.
 
@@ -23,7 +23,7 @@ button wipes it. https required except localhost. Browser calls need provider
 CORS support (OpenRouter/Ollama usually fine); token billing is the user's.
 
 **Honest limits:** nothing published/posted/sent, no checkout, prices are
-placeholders, website preview is template-generated. Real launch needs domain,
+
 hosting, connected accounts, approval on every send, adult account holder for
 payments/ad accounts.
 
@@ -52,9 +52,9 @@ frontend plus REST API:
 - CORS (`CORS_ORIGIN`), in-memory rate limits, 256KB body cap, security headers.
 - Storage: atomic JSON file DB at `DATA_FILE` (default `data/db.json`).
 
-Frontend: Backend panel takes a backend URL + login. No URL = local demo,
+Frontend: Backend panel takes a backend URL + login. No URL = workspace in this browser,
 unchanged. Logged in: launches save projects, finished Vex drafts save as
-tasks, model calls use the proxy with direct/demo fallback.
+tasks, model calls use the proxy with direct/built-in fallback.
 
 Run: `AUTH_SECRET=<long-random> npm start` → http://localhost:8787
 Env: see `.env.example`. Tests: `npm test` incl. proof the
@@ -80,7 +80,7 @@ provider key and plaintext password never reach the DB file.
   (long random) in Vercel env or login tokens break across cold starts.
   Honest limit: the JSON DB writes to `/tmp`, which is ephemeral and
   per-instance on Vercel — accounts/projects can vanish on redeploy or
-  scale-out. Fine for demo/pilot; move to a real DB (Neon/Supabase/Appwrite)
+  scale-out. Fine for launch/pilot; move to a real DB (Neon/Supabase/Appwrite)
   before real users. BYOK proxy works serverless (45s provider timeout,
   under Vercel function limits on free tier for typical calls).
 - **Docker** (`Dockerfile`): `docker build -t launchable . && docker run

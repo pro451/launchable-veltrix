@@ -51,10 +51,10 @@ test('platform APIs businesses/products/orders/integrations/analytics/config',as
   r=await call('/api/auth/signup',{method:'POST',body:{email:'q@example.com',password:'password123'}});
   r=await call('/api/products/'+pid,{token:r.json.token}); assert.equal(r.status,404);
 });
-test('frontend has matrix, clerk, connect-required, no secret key field',()=>{
+test('frontend has matrix, clerk, connect buttons, no secret key field',()=>{
   const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
   const js=fs.readFileSync(path.join(__dirname,'..','platform.js'),'utf8');
-  assert.ok(html.includes('feature-matrix')&&html.includes('clerk-key')&&html.includes('connect-required'));
+  assert.ok(html.includes('feature-matrix')&&html.includes('clerk-key')&&html.includes('Connect'));
   assert.ok(js.includes('CATEGORIES')&&js.includes('vault')&&js.includes('logoSvg'));
   assert.ok(!html.includes('CLERK_SECRET'));
 });

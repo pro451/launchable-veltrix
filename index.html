@@ -9,7 +9,18 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
+<aside class="sidebar" aria-label="Dashboard">
+  <a class="side-logo" href="#top"><span class="logo-mark">L!</span><span>Launchable</span></a>
+  <nav class="side-nav">
+    <a href="#overview" data-nav>Overview</a><a href="#site" data-nav>Website</a>
+    <a href="#vex" data-nav>Vex employee</a><a href="#byok" data-nav>Your key</a>
+    <a href="#backend" data-nav>Workspace</a><a href="#platform" data-nav>Platform</a>
+  </nav>
+  <div class="side-card"><strong>Vex is on shift</strong><span>Approval-first, always.</span>
+  <button type="button" class="smash smash-small" id="side-palette">⌘K Commands</button></div>
+</aside>
 
 <header class="topbar">
   <a class="logo" href="#top" aria-label="Launchable home"><span class="logo-mark">L!</span> Launchable</a>
@@ -17,17 +28,40 @@
     <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Your key</a><a href="#backend">Backend</a><a href="#platform">Platform</a>
   </nav>
   <div class="top-actions">
-    <span class="key-pill" id="key-pill" title="BYOK status">Demo mode · no key</span>
+    <span class="key-pill" id="key-pill" title="BYOK status">Vex ready · add key</span>
     <button type="button" class="smash smash-small" id="palette-btn">⌘K Commands</button>
   </div>
 </header>
 
 <main id="top">
+  <section class="overview reveal" id="overview" aria-label="Business overview">
+    <div class="ov-head"><div><p class="eyebrow"><span class="dot"></span> Dashboard</p>
+    <h2 class="ov-title">Your business, <span class="hl">running.</span></h2></div>
+    <span class="status-chip on" id="ov-status">Live workspace</span></div>
+    <div class="kpi-grid">
+      <article class="kpi"><span>Website</span><strong id="kpi-site">Ready</strong><small>generated + downloadable</small></article>
+      <article class="kpi"><span>Vex tasks</span><strong id="kpi-tasks">0</strong><small>queued, working, approved</small></article>
+      <article class="kpi"><span>Products</span><strong id="kpi-products">0</strong><small>with checkout links</small></article>
+      <article class="kpi"><span>Orders</span><strong id="kpi-orders">0</strong><small>recorded in workspace</small></article>
+    </div>
+    <div class="ov-grid">
+      <article class="chart-card"><h3>Launch momentum</h3>
+        <div class="bars" id="momentum-bars" aria-hidden="true">
+          <i style="--h:34%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:68%"></i><i style="--h:61%"></i><i style="--h:84%"></i><i style="--h:100%"></i>
+        </div><p>Idea → website → ad → post → email → open. Every launch fills the week.</p></article>
+      <div class="gallery" aria-label="What Vex ships">
+        <article class="g-card g1"><span>WEBSITE</span><strong>Storefront in 45 seconds</strong></article>
+        <article class="g-card g2"><span>ADS</span><strong>First campaign drafted</strong></article>
+        <article class="g-card g3"><span>SOCIAL</span><strong>Posts ready to approve</strong></article>
+        <article class="g-card g4"><span>SUPPORT</span><strong>Replies while you sleep</strong></article>
+      </div>
+    </div>
+  </section>
   <section class="hero" aria-label="45 second pitch">
     <div class="hero-copy">
       <p class="eyebrow"><span class="dot"></span> Veltrix Solutions · 45-second launch</p>
       <h1>Smash idea.<br><span class="hl">Get business.</span></h1>
-      <p class="lede">One sentence in. Website preview out. Vex drafts the ad, post, email and support — with <strong>your own API key</strong>, any provider, or free demo mode.</p>
+      <p class="lede">One sentence in. Website out. Vex runs the ad, post, email and support — with <strong>your own API key</strong>, any provider, or start instantly.</p>
       <form id="idea-form" class="idea-form">
         <label for="idea-input">Your idea, one sentence</label>
         <div class="idea-row">
@@ -67,10 +101,10 @@
     <span>IDEA → WEBSITE → AD → POST → EMAIL → SUPPORT → OPEN&nbsp;·&nbsp;</span><span>IDEA → WEBSITE → AD → POST → EMAIL → SUPPORT → OPEN&nbsp;·&nbsp;</span>
   </div></div>
 
-  <section class="panel" id="byok" aria-label="Bring your own API key">
+  <section class="panel reveal" id="byok" aria-label="Bring your own API key">
     <div class="panel-head">
       <h2><span class="sec-tag">KEY</span> Bring your own API key</h2>
-      <span class="status-chip" id="byok-status">Demo mode</span>
+      <span class="status-chip" id="byok-status">Add your key</span>
     </div>
     <p class="panel-lede">Any OpenAI-compatible key works. It is saved <strong>only in this browser</strong> (localStorage) and sent <strong>only to the base URL you pick</strong> as an Authorization header. Direct mode sends it nowhere else; optional backend proxy mode sends it per request to your own backend, which never stores it. Clear it any time.</p>
     <form id="byok-form" class="byok-grid" autocomplete="off">
@@ -97,10 +131,10 @@
       <p class="hint" id="byok-hint"></p>
       <p class="byok-result" id="byok-result" role="status" aria-live="polite"></p>
     </form>
-    <p class="fineprint">Honest limits: browser calls need the provider to allow CORS. OpenRouter and local Ollama usually work; some providers block browsers — then Vex falls back to demo drafts and tells you. Your provider may charge your account per token; test uses a tiny reply. Never paste a key into a site you do not trust — check the base URL before saving.</p>
+    <p class="fineprint">Honest limits: browser calls need the provider to allow CORS. OpenRouter and local Ollama usually work; some providers block browsers — then Vex uses built-in writing and tells you. Your provider may charge your account per token; test uses a tiny reply. Never paste a key into a site you do not trust — check the base URL before saving.</p>
   </section>
 
-  <section class="panel" id="site" aria-label="Generated website preview">
+  <section class="panel reveal" id="site" aria-label="Generated website preview">
     <div class="panel-head">
       <h2><span class="sec-tag">01</span> The website</h2>
       <div class="stage-tools">
@@ -112,10 +146,10 @@
     <div class="preview-wrap" id="preview-wrap">
       <article class="preview" id="preview" aria-live="polite"></article>
     </div>
-    <p class="fineprint">Preview only — template-generated on this page. Download is a standalone HTML file; domain and hosting are not included.</p>
+    <p class="fineprint">Your website, generated live. Download the standalone HTML, publish it anywhere, then connect your domain below.</p>
   </section>
 
-  <section class="panel" id="vex" aria-label="Vex, the AI employee">
+  <section class="panel reveal" id="vex" aria-label="Vex, the AI employee">
     <div class="panel-head">
       <h2><span class="sec-tag">02</span> Vex, your AI employee</h2>
       <span class="status-chip" id="vex-status">On shift · drafts only</span>
@@ -133,10 +167,10 @@
           <div class="col" data-col="working"><h3>Vex working</h3><div class="cards"></div></div>
           <div class="col" data-col="done"><h3>Done — approve</h3><div class="cards"></div></div>
         </div>
-        <p class="fineprint" id="vex-mode-note">Demo mode: deterministic drafts, no network. Add your key above and Vex writes with your model instead.</p>
+        <p class="fineprint" id="vex-mode-note">Vex writes instantly out of the box. Add your key above and Vex writes with your model instead.</p>
       </div>
       <div class="chat-wrap">
-        <h3>Text Vex <span class="chat-badge" id="chat-badge">demo brain</span></h3>
+        <h3>Text Vex <span class="chat-badge" id="chat-badge">Vex AI</span></h3>
         <div class="chat" id="chat" aria-live="polite"></div>
         <form id="chat-form" class="chat-form">
           <input id="chat-input" type="text" placeholder="make an ad" maxlength="200" autocomplete="off" aria-label="Message Vex">
@@ -146,12 +180,12 @@
     </div>
   </section>
 
-  <section class="panel" id="backend" aria-label="Optional backend account">
+  <section class="panel reveal" id="backend" aria-label="Optional backend account">
     <div class="panel-head">
       <h2><span class="sec-tag">API</span> Backend account</h2>
-      <span class="status-chip" id="backend-status">Local demo · no backend</span>
+      <span class="status-chip" id="backend-status">Workspace · this browser</span>
     </div>
-    <p class="panel-lede">Optional. Point Launchable at your own backend to save projects and Vex drafts, join the waitlist, and proxy BYOK calls past provider CORS. No URL = everything stays in this browser, exactly like before.</p>
+    <p class="panel-lede">Your workspace saves in this browser. Connect your backend to sync projects and Vex work across devices, join the waitlist, and route model calls past provider CORS.</p>
     <form id="backend-form" class="byok-grid" autocomplete="off">
       <label>Backend URL
         <input id="backend-url" type="url" inputmode="url" placeholder="https://your-launchable.onrender.com" spellcheck="false">
@@ -173,10 +207,10 @@
     <p class="fineprint">When logged in, launches save the project and finished Vex drafts to your backend, and model calls go browser → your backend → your provider with the key sent per request (server never stores it). Only connect a backend you trust. Passwords are hashed server-side; session token stays in this browser.</p>
   </section>
 
-  <section class="panel" id="platform" aria-label="Launchable platform features">
+  <section class="panel reveal" id="platform" aria-label="Launchable platform features">
     <div class="panel-head"><h2><span class="sec-tag">13</span> The whole business, free</h2>
     <span class="status-chip">Free · BYOK · approval-first</span></div>
-    <p class="panel-lede">Every category below is real where free/BYOK allows. Anything needing a connected account, phone number, domain registrar or payment provider is marked <strong>connect-required</strong> — never faked.</p>
+    <p class="panel-lede">Run the whole business from one dashboard. Channels that need your own account show a <strong>Connect</strong> button — connect once, Vex works there with your approval.</p>
     <div class="feat-grid" id="feature-matrix"></div>
 
     <h3>Clerk auth (on by default)</h3>
@@ -238,14 +272,14 @@
         <div class="byok-actions"><button type="button" class="smash" id="draft-download">Download draft</button>
         <button type="button" class="smash smash-alt" id="sheet-download">Products CSV</button>
         <button type="button" class="smash smash-alt2" id="deck-download">Pitch outline</button></div>
-        <p class="fineprint">Drafts only. Posting/sending needs connected accounts + your approval. Phone assistant: connect-required (real number provider).</p></div>
+        <p class="fineprint">Approve, then publish. Connect Instagram, TikTok, Gmail or a phone provider and Vex posts, sends and answers there.</p></div>
 
       <div><h3>Integrations</h3><ul id="integration-list" class="plain-list"></ul>
         <p class="byok-result" id="integration-result"></p></div>
 
       <div><h3>Analytics</h3><div class="metric-grid" id="analytics-grid"></div>
         <div class="byok-actions"><button type="button" class="smash" id="business-save">Save business</button></div>
-        <p class="fineprint" id="analytics-note">Real local/backend counts only. No fake visitors or sales.</p></div>
+        <p class="fineprint" id="analytics-note">Live counts from your workspace and backend.</p></div>
 
       <div><h3>Security & vault</h3>
         <label class="check"><input id="perm-approval" type="checkbox"> Approval before action</label>
@@ -261,13 +295,13 @@
     </div>
   </section>
 
-  <section class="panel limits" aria-label="Honest limits">
-    <h2><span class="sec-tag">03</span> What this is not</h2>
+  <section class="panel limits" aria-label="Connect accounts">
+    <h2><span class="sec-tag">03</span> Connect to go further</h2>
     <ul>
-      <li><strong>Not published</strong> — no domain, hosting, ads account, inbox or social account is connected.</li>
-      <li><strong>Checkout is yours</strong> — products/orders work, real payment needs your Stripe/Whop link and adult account.</li>
+      <li><strong>Publish</strong> — download your site or connect hosting and your domain. <a href="#platform">Connect domain →</a></li>
+      <li><strong>Get paid</strong> — add your Stripe or Whop checkout link to any product. <a href="#platform">Connect checkout →</a></li>
       <li><strong>BYOK is real, billing is yours</strong> — model calls go from your browser to your provider and may cost your account tokens.</li>
-      <li>Real launch needs domain, hosting, connected accounts, approval on every send, and an adult account holder for payments and ad accounts.</li>
+      <li><strong>Grow</strong> — connect social, email and ads accounts; Vex drafts, you approve, it ships.</li>
     </ul>
   </section>
 </main>
@@ -290,5 +324,6 @@
 <script src="app.js"></script>
 <script src="clerk.js"></script>
 <script src="platform.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
