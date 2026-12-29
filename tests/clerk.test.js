@@ -6,7 +6,7 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 test('frontendApi decodes publishable key domain',()=>{
   assert.equal(Clerk.frontendApi(Clerk.DEFAULT_PUBLISHABLE_KEY),'quality-jackal-3769.clerk.accounts.dev');
   assert.equal(Clerk.scriptUrl(Clerk.DEFAULT_PUBLISHABLE_KEY),
-    'https://quality-jackal-3769.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js');
+    'https://quality-jackal-3769.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js');
   assert.equal(Clerk.frontendApi('pk_test_notbase64!!'),'');
   assert.equal(Clerk.frontendApi('sk_test_whatever123'),'');
 });
@@ -32,3 +32,5 @@ test('index cache-busts clerk scripts',()=>{
   const html=read('index.html');
   assert.match(html,/clerk\.js\?v=/); assert.match(html,/flow\.js\?v=/);
 });
+
+test('core3 v6 + width overflow guard',()=>{const src=read('clerk.js');assert.match(src,/clerk-js@6/);assert.ok(!src.includes('clerk-js@5'));assert.match(src,/maxWidth:'440px'/);const css=read('styles.css');assert.match(css,/\.cl-rootBox/);assert.match(css,/overflow-wrap:anywhere/);});

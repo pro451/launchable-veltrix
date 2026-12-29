@@ -5,7 +5,7 @@
    panel; clearing the override falls back to this default. Local auth also
    remains available. For production, swap in a pk_live_ key.
 
-   Loading (Clerk JS v5, script-tag route): the browser bundle must be loaded
+   Loading (Clerk JS v6 / Core 3, script-tag route): the browser bundle must be loaded
    from the instance's Frontend API domain with the publishable key in a
    data-clerk-publishable-key attribute. The bundle then creates the instance
    itself as window.Clerk (it is NOT a constructor). Loading it from a generic
@@ -37,7 +37,7 @@
       return /^[a-z0-9.-]+$/i.test(domain)?domain:'';
     }catch(e){ return ''; }
   }
-  function scriptUrl(k){ var d=frontendApi(k); return d?('https://'+d+'/npm/@clerk/clerk-js@5/dist/clerk.browser.js'):''; }
+  function scriptUrl(k){ var d=frontendApi(k); return d?('https://'+d+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js'):''; }
 
   var loadPromise=null, loadedKey='', listenerOn=false, mountedSignIn=[], mountedUser=[];
   function announce(clerk){ try{ window.dispatchEvent(new CustomEvent('launchable:clerk',{detail:{user:clerk.user||null}})); }catch(e){} }
@@ -85,7 +85,7 @@
       if(els.signIn&&!clerk.user&&mountedSignIn.indexOf(els.signIn)<0){
         mountedSignIn.push(els.signIn);
         els.signIn.innerHTML=''; // drop any "Loading…" placeholder
-        clerk.mountSignIn(els.signIn,{routing:'virtual'});
+        clerk.mountSignIn(els.signIn,{routing:'virtual',appearance:{elements:{rootBox:{width:'100%',maxWidth:'440px'},cardBox:{width:'100%',maxWidth:'100%'},card:{width:'100%',maxWidth:'100%',boxSizing:'border-box'}}}});
       }
       if(els.userButton&&clerk.user&&mountedUser.indexOf(els.userButton)<0){
         mountedUser.push(els.userButton);
