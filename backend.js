@@ -55,6 +55,15 @@
       saveProject: function (idea, biz) { return call('/api/projects', { method: 'POST', body: { idea: idea, biz: biz } }); },
       listProjects: function () { return call('/api/projects'); },
       saveTask: function (task) { return call('/api/tasks', { method: 'POST', body: task }); },
+      config: function () { return call('/api/config'); },
+      features: function () { return call('/api/features'); },
+      analytics: function () { return call('/api/analytics'); },
+      list: function (coll) { return call('/api/' + coll); },
+      create: function (coll, body) { return call('/api/' + coll, { method: 'POST', body: body }); },
+      update: function (coll, id, body) { return call('/api/' + coll + '/' + id, { method: 'PATCH', body: body }); },
+      remove: function (coll, id) { return call('/api/' + coll + '/' + id, { method: 'DELETE' }); },
+      patchTask: function (id, body) { return call('/api/tasks/' + id, { method: 'PATCH', body: body }); },
+      patchProject: function (id, body) { return call('/api/projects/' + id, { method: 'PATCH', body: body }); },
       joinWaitlist: function (email, idea) { return call('/api/waitlist', { method: 'POST', body: { email: email, idea: idea } }); },
       byokChat: function (byokCfg, messages, opts) {
         opts = opts || {};

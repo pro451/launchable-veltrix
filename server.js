@@ -15,11 +15,12 @@ const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 const ALLOW_LOCAL_PROVIDER = process.env.ALLOW_LOCAL_PROVIDER === '1';
+const CLERK_PUBLISHABLE_KEY = process.env.CLERK_PUBLISHABLE_KEY || ''; // publishable only, never secret
 const MAX_BODY = 256 * 1024;
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 
 /* ---------------- file DB (atomic JSON) ---------------- */
-function emptyDb() { return { users: [], projects: [], tasks: [], waitlist: [] }; }
+function emptyDb() { return { users: [], projects: [], tasks: [], waitlist: [], businesses: [], products: [], orders: [], integrations: [], events: [] }; }
 let db = emptyDb();
 try {
   const raw = fs.readFileSync(DATA_FILE, 'utf8');
@@ -133,6 +134,26 @@ function providerUrlAllowed(raw) {
   return { ok: true, url: u.toString().replace(/\/$/, '') + '/chat/completions' };
 }
 
+function sanitizeItem(coll, b) {
+  b = (b && typeof b === 'object') ? b : {};
+  const str=(k,m)=>clean(b[k],m||500), num=(k)=>Math.max(0, Math.min(100000000, Number(b[k])||0));
+  if (coll==='businesses') { if(!str('name',120).trim()) return {error:'name required'}; return {data:{name:str('name',120),idea:str('idea',500),category:str('category',60),brand:(b.brand&&typeof b.brand==='object')?b.brand:{},settings:(b.settings&&typeof b.settings==='object')?b.settings:{}}};}
+  if (coll==='products') { if(!str('title',160).trim()) return {error:'title required'}; return {data:{businessId:str('businessId',80),title:str('title',160),blurb:str('blurb',1000),priceCents:Math.round(num('priceCents')),discountCode:str('discountCode',40),discountPct:Math.min(90,num('discountPct')),checkoutUrl:validCheckout(str('checkoutUrl',500)),stock:Math.round(num('stock'))}};}
+  if (coll==='orders') return {data:{businessId:str('businessId',80),productId:str('productId',80),customerEmail:emailOk(str('customerEmail',254))?str('customerEmail',254):'',totalCents:Math.round(num('totalCents')),status:['pending','paid','shipped','refunded','cancelled'].includes(b.status)?b.status:'pending',note:str('note',500)}};
+  if (coll==='integrations') { const providers=['gmail','calendar','sheets','slack','notion','hubspot','instagram','tiktok','stripe','whop','phone','domain','email']; if(!providers.includes(b.provider)) return {error:'unknown provider'}; return {data:{provider:b.provider,status:['not-connected','connect-required','connected','paused'].includes(b.status)?b.status:'connect-required',label:str('label',120),scopes:str('scopes',300)}};}
+  if (coll==='events') return {data:{type:str('type',60)||'visit',path:str('path',300),meta:(b.meta&&typeof b.meta==='object')?b.meta:{}}};
+  return {error:'unknown collection'};
+}
+function validCheckout(u){ try{ const p=new URL(u); return p.protocol==='https:'?u:'';}catch{return '';} }
+const FEATURE_CATEGORIES = [
+ ['ai-employee','AI employee Vex','live'],['website','Website builder','live'],['branding','Branding & design','live'],
+ ['commerce','E-commerce & payments','connect-required'],['marketing','Marketing & acquisition','drafts'],
+ ['social','Social media','connect-required'],['email','Email & communication','connect-required'],
+ ['phone','AI phone assistant','connect-required'],['research','Research & content','live'],
+ ['integrations','Third-party integrations','connect-required'],['analytics','Management & analytics','live'],
+ ['security','Security, privacy & control','live'],['account','Account, pricing & support','live']
+].map(([id,name,status])=>({id,name,status}));
+
 /* ---------------- routes ---------------- */
 async function api(req, res, url) {
   const p = url.pathname;
@@ -140,10 +161,16 @@ async function api(req, res, url) {
   const limited = (name, limit, mins) => rateLimited(ip + ':' + name, limit, mins * 60000);
 
   if (p === '/api/health' && req.method === 'GET') {
-    return send(res, 200, { ok: true, service: 'launchable', version: '1.0.0', time: now(),
+    return send(res, 200, { ok: true, service: 'launchable', version: '2.0.0', time: now(),
       counts: { users: db.users.length, projects: db.projects.length, waitlist: db.waitlist.length } });
   }
 
+  if (p === '/api/config' && req.method === 'GET') {
+    return send(res, 200, { clerkPublishableKey: CLERK_PUBLISHABLE_KEY || null, auth: CLERK_PUBLISHABLE_KEY ? 'clerk-or-local' : 'local', pricing: 'free-byok' });
+  }
+  if (p === '/api/features' && req.method === 'GET') {
+    return send(res, 200, { categories: FEATURE_CATEGORIES });
+  }
   if (p === '/api/auth/signup' && req.method === 'POST') {
     if (limited('auth', 20, 15)) return send(res, 429, { error: 'Too many attempts, wait a bit' });
     const b = await readBody(req);
@@ -200,7 +227,7 @@ async function api(req, res, url) {
     const idea = clean(b.idea, 500).trim();
     if (!idea) return send(res, 400, { error: 'idea is required' });
     const project = { id: id(), userId: user.id, idea, biz: (b.biz && typeof b.biz === 'object') ? b.biz : null,
-      createdAt: now(), updatedAt: now() };
+      versions: [{ v: 1, biz: (b.biz && typeof b.biz === 'object') ? b.biz : null, at: now() }], published: false, customDomain: '', createdAt: now(), updatedAt: now() };
     db.projects.push(project); saveDb();
     return send(res, 201, { project });
   }
@@ -212,6 +239,14 @@ async function api(req, res, url) {
     const project = db.projects.find(x => x.id === projMatch[1] && x.userId === user.id);
     if (!project) return send(res, 404, { error: 'Project not found' });
     if (req.method === 'GET') return send(res, 200, { project });
+    if (req.method === 'PATCH') {
+      const b = await readBody(req);
+      if (b.biz && typeof b.biz === 'object') { project.biz = b.biz; project.versions = project.versions || []; project.versions.push({ v: project.versions.length + 1, biz: b.biz, at: now() }); }
+      if (typeof b.published === 'boolean') project.published = b.published;
+      if (typeof b.customDomain === 'string') project.customDomain = clean(b.customDomain, 253).toLowerCase();
+      if (b.restoreVersion) { const ver = (project.versions || []).find(v => v.v === Number(b.restoreVersion)); if (!ver) return send(res, 404, { error: 'Version not found' }); project.biz = ver.biz; }
+      project.updatedAt = now(); saveDb(); return send(res, 200, { project });
+    }
     if (req.method === 'DELETE') {
       db.projects = db.projects.filter(x => x.id !== project.id);
       db.tasks = db.tasks.filter(t => t.projectId !== project.id);
@@ -223,9 +258,9 @@ async function api(req, res, url) {
     if (limited('write', 120, 60)) return send(res, 429, { error: 'Too many writes, wait a bit' });
     const b = await readBody(req);
     const kind = clean(b.kind, 40);
-    if (!['ad', 'social', 'email', 'support', 'chat'].includes(kind)) return send(res, 400, { error: 'kind must be ad, social, email, support or chat' });
+    if (!['ad','social','email','support','chat','research','marketing','content','plan','seo'].includes(kind)) return send(res, 400, { error: 'unknown task kind' });
     const task = { id: id(), userId: user.id, projectId: clean(b.projectId, 80) || null, kind,
-      status: ['queued', 'working', 'done'].includes(b.status) ? b.status : 'done',
+      status: ['queued','working','done','paused','failed','approved','rejected'].includes(b.status) ? b.status : 'done', title: clean(b.title,200), schedule: clean(b.schedule,80), recurring: !!b.recurring, approvalRequired: b.approvalRequired !== false, attempts: 0,
       output: clean(b.output, 8000), source: clean(b.source, 200), createdAt: now(), updatedAt: now() };
     db.tasks.push(task); saveDb();
     return send(res, 201, { task });
@@ -241,12 +276,46 @@ async function api(req, res, url) {
     const task = db.tasks.find(t => t.id === taskMatch[1] && t.userId === user.id);
     if (!task) return send(res, 404, { error: 'Task not found' });
     const b = await readBody(req);
-    if (['queued', 'working', 'done', 'approved'].includes(b.status)) task.status = b.status;
+    if (['queued','working','done','approved','paused','failed','rejected'].includes(b.status)) task.status = b.status;
+    if (b.action === 'retry') { task.status = 'queued'; task.attempts = (task.attempts||0)+1; }
+    if (typeof b.schedule === 'string') task.schedule = clean(b.schedule,80);
+    if (typeof b.recurring === 'boolean') task.recurring = b.recurring;
     if (typeof b.output === 'string') task.output = clean(b.output, 8000);
     task.updatedAt = now(); saveDb();
     return send(res, 200, { task });
   }
 
+  // Generic owned collections: businesses, products, orders, integrations, events
+  const collMatch = p.match(/^\/api\/(businesses|products|orders|integrations|events)(?:\/([\w-]+))?$/);
+  if (collMatch) {
+    const coll = collMatch[1], itemId = collMatch[2];
+    if (limited('write', 300, 60) && req.method !== 'GET') return send(res, 429, { error: 'Too many writes, wait a bit' });
+    if (!itemId && req.method === 'GET') return send(res, 200, { [coll]: db[coll].filter(x => x.userId === user.id).slice().reverse() });
+    if (!itemId && req.method === 'POST') {
+      const b = await readBody(req);
+      const item = sanitizeItem(coll, b);
+      if (item.error) return send(res, 400, { error: item.error });
+      const rec = { id: id(), userId: user.id, ...item.data, createdAt: now(), updatedAt: now() };
+      db[coll].push(rec); saveDb(); return send(res, 201, { item: rec });
+    }
+    const rec = db[coll].find(x => x.id === itemId && x.userId === user.id);
+    if (!rec) return send(res, 404, { error: 'Not found' });
+    if (req.method === 'GET') return send(res, 200, { item: rec });
+    if (req.method === 'PATCH') { const b = await readBody(req); const item = sanitizeItem(coll, { ...rec, ...b }); if (item.error) return send(res, 400, { error: item.error }); Object.assign(rec, item.data, { updatedAt: now() }); saveDb(); return send(res, 200, { item: rec }); }
+    if (req.method === 'DELETE') { db[coll] = db[coll].filter(x => x.id !== rec.id); saveDb(); return send(res, 200, { ok: true }); }
+  }
+  if (p === '/api/analytics' && req.method === 'GET') {
+    const mine = c => db[c].filter(x => x.userId === user.id);
+    const orders = mine('orders');
+    return send(res, 200, { analytics: {
+      businesses: mine('businesses').length, projects: mine('projects').length,
+      products: mine('products').length, orders: orders.length,
+      revenueCents: orders.filter(o=>o.status!=='refunded').reduce((a,o)=>a+(o.totalCents||0),0),
+      tasks: mine('tasks').length, tasksApproved: mine('tasks').filter(t=>t.status==='approved').length,
+      events: mine('events').length, integrationsConnected: mine('integrations').filter(i=>i.status==='connected').length,
+      note: 'Real counts from your backend data only. No fake visitors or sales.'
+    }});
+  }
   if (p === '/api/byok/chat' && req.method === 'POST') {
     if (limited('byok', 60, 60)) return send(res, 429, { error: 'Too many model calls, wait a bit' });
     const providerKey = String(req.headers['x-provider-key'] || '');
@@ -291,7 +360,7 @@ async function api(req, res, url) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8' };
-const STATIC_OK = new Set(['index.html', 'styles.css', 'app.js', 'byok.js', 'generator.js', 'backend.js', 'README.md']);
+const STATIC_OK = new Set(['index.html', 'styles.css', 'app.js', 'byok.js', 'generator.js', 'backend.js', 'platform.js', 'clerk.js', 'README.md']);
 function serveStatic(req, res, url) {
   let name = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
   if (!STATIC_OK.has(name)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
@@ -321,4 +390,4 @@ const server = http.createServer(async (req, res) => {
 if (require.main === module) {
   server.listen(PORT, () => console.log('Launchable backend on :' + PORT + ' data=' + DATA_FILE));
 }
-module.exports = { server, providerUrlAllowed, hashPassword, verifyPassword };
+module.exports = { server, providerUrlAllowed, hashPassword, verifyPassword, sanitizeItem, FEATURE_CATEGORIES };

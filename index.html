@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Launchable — Smash idea. Get business. | Veltrix Solutions</title>
 <meta name="description" content="Launchable by Veltrix Solutions: type one idea, get a website preview and Vex, your AI employee. Bring your own API key — any OpenAI-compatible provider. Key stays in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c8f542%22/><text x=%2218%22 y=%2272%22 font-size=%2264%22 font-family=%22Georgia%22>L!</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,7 +14,7 @@
 <header class="topbar">
   <a class="logo" href="#top" aria-label="Launchable home"><span class="logo-mark">L!</span> Launchable</a>
   <nav class="topnav" aria-label="Sections">
-    <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Your key</a><a href="#backend">Backend</a>
+    <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Your key</a><a href="#backend">Backend</a><a href="#platform">Platform</a>
   </nav>
   <div class="top-actions">
     <span class="key-pill" id="key-pill" title="BYOK status">Demo mode · no key</span>
@@ -172,11 +173,99 @@
     <p class="fineprint">When logged in, launches save the project and finished Vex drafts to your backend, and model calls go browser → your backend → your provider with the key sent per request (server never stores it). Only connect a backend you trust. Passwords are hashed server-side; session token stays in this browser.</p>
   </section>
 
+  <section class="panel" id="platform" aria-label="Launchable platform features">
+    <div class="panel-head"><h2><span class="sec-tag">13</span> The whole business, free</h2>
+    <span class="status-chip">Free · BYOK · approval-first</span></div>
+    <p class="panel-lede">Every category below is real where free/BYOK allows. Anything needing a connected account, phone number, domain registrar or payment provider is marked <strong>connect-required</strong> — never faked.</p>
+    <div class="feat-grid" id="feature-matrix"></div>
+
+    <h3>Clerk auth (optional, GitHub Student Pack)</h3>
+    <p class="fineprint">Redeem Clerk Pro in the GitHub Student Developer Pack, create a Clerk application, paste its <strong>publishable</strong> key (pk_…) here or set <code>CLERK_PUBLISHABLE_KEY</code> on the backend. Never paste a secret key (sk_…) in a browser. No Clerk = local backend auth still works.</p>
+    <div class="byok-grid">
+      <label>Clerk publishable key<input id="clerk-key" type="text" placeholder="pk_test_…" spellcheck="false" autocomplete="off"></label>
+      <div class="byok-actions"><button type="button" class="smash" id="clerk-save">Save + load Clerk</button>
+      <button type="button" class="smash smash-danger" id="clerk-clear">Clear</button></div>
+      <div id="clerk-signin"></div><div id="clerk-user"></div>
+      <p class="byok-result" id="clerk-result" role="status"></p>
+    </div>
+
+    <div class="platform-grid">
+      <div><h3>Website versions & domain</h3>
+        <div class="byok-actions"><button type="button" class="smash" id="version-save">Save version</button>
+        <button type="button" class="smash smash-alt" id="version-restore">Restore latest</button>
+        <button type="button" class="smash smash-alt2" id="publish-preview">Publish / domain steps</button></div>
+        <p class="byok-result" id="website-result"></p></div>
+
+      <div><h3>Branding</h3><div id="brand-logo" class="brand-logo"></div><p><strong id="brand-name"></strong></p>
+        <form id="brand-form" class="byok-grid">
+          <label>Color<input id="brand-color" type="color" value="#c8f542"></label>
+          <label>Accent<input id="brand-accent" type="color" value="#7c5cff"></label>
+          <label>Font<select id="brand-font"><option>Georgia</option><option>Arial</option><option>Verdana</option><option>Courier New</option></select></label>
+          <div class="byok-actions"><button class="smash" type="submit">Apply brand</button>
+          <button type="button" class="smash smash-alt" id="logo-download">Download logo SVG</button>
+          <button type="button" class="smash smash-alt2" id="brand-download">Brand kit</button></div>
+        </form><p class="byok-result" id="brand-result"></p></div>
+
+      <div><h3>Vex scheduled tasks</h3>
+        <form id="task-form" class="byok-grid">
+          <label>Task<input id="task-title" type="text" placeholder="Weekly social post" maxlength="200"></label>
+          <label>Kind<select id="task-kind"><option>social</option><option>ad</option><option>email</option><option>support</option><option>research</option><option>marketing</option><option>content</option><option>plan</option><option>seo</option></select></label>
+          <label>Schedule<input id="task-schedule" type="text" placeholder="Mon 09:00"></label>
+          <label class="check"><input id="task-recurring" type="checkbox"> Recurring</label>
+          <button class="smash" type="submit">Queue task</button>
+        </form><p class="byok-result" id="task-result"></p><ul id="platform-tasks" class="plain-list"></ul></div>
+
+      <div><h3>Commerce</h3>
+        <form id="product-form" class="byok-grid">
+          <label>Product<input id="product-title" type="text" placeholder="The Original"></label>
+          <label>Price USD<input id="product-price" type="number" min="0" step="0.01" value="19"></label>
+          <label>Discount code<input id="product-discount-code" type="text" placeholder="LAUNCH10"></label>
+          <label>Discount %<input id="product-discount-pct" type="number" min="0" max="90" value="0"></label>
+          <label>Checkout URL (Stripe/Whop https)<input id="product-checkout" type="url" placeholder="https://buy.stripe.com/…"></label>
+          <button class="smash" type="submit">Add product</button>
+        </form><p class="byok-result" id="commerce-result"></p>
+        <ul id="product-list" class="plain-list"></ul><h4>Orders</h4><ul id="order-list" class="plain-list"></ul></div>
+
+      <div><h3>Marketing · social · email · research</h3>
+        <div class="byok-actions">
+          <button type="button" class="smash" data-draft="marketing">Marketing plan</button>
+          <button type="button" class="smash smash-alt" data-draft="social">Social draft</button>
+          <button type="button" class="smash smash-alt2" data-draft="email">Email draft</button>
+          <button type="button" class="smash smash-ghost" data-draft="research">Research doc</button>
+          <button type="button" class="smash smash-ghost" data-draft="seo">SEO page</button>
+        </div>
+        <textarea id="draft-output" rows="8" aria-label="Draft output"></textarea>
+        <div class="byok-actions"><button type="button" class="smash" id="draft-download">Download draft</button>
+        <button type="button" class="smash smash-alt" id="sheet-download">Products CSV</button>
+        <button type="button" class="smash smash-alt2" id="deck-download">Pitch outline</button></div>
+        <p class="fineprint">Drafts only. Posting/sending needs connected accounts + your approval. Phone assistant: connect-required (real number provider).</p></div>
+
+      <div><h3>Integrations</h3><ul id="integration-list" class="plain-list"></ul>
+        <p class="byok-result" id="integration-result"></p></div>
+
+      <div><h3>Analytics</h3><div class="metric-grid" id="analytics-grid"></div>
+        <div class="byok-actions"><button type="button" class="smash" id="business-save">Save business</button></div>
+        <p class="fineprint" id="analytics-note">Real local/backend counts only. No fake visitors or sales.</p></div>
+
+      <div><h3>Security & vault</h3>
+        <label class="check"><input id="perm-approval" type="checkbox"> Approval before action</label>
+        <label class="check"><input id="perm-autonomous" type="checkbox"> Autonomous drafts</label>
+        <label class="check"><input id="perm-paused" type="checkbox"> Pause Vex</label>
+        <div class="byok-grid"><label>Vault passphrase<input id="vault-pass" type="password" autocomplete="off"></label>
+        <label>Vault note<textarea id="vault-note" rows="3" placeholder="Sensitive note, encrypted locally"></textarea></label>
+        <div class="byok-actions"><button type="button" class="smash" id="vault-save">Encrypt vault</button>
+        <button type="button" class="smash smash-alt" id="vault-read">Unlock vault</button></div></div>
+        <p class="byok-result" id="security-result"></p></div>
+
+      <div><h3>Pricing</h3><p><strong>Free.</strong> Launchable charges $0. Your BYOK provider may charge tokens. Hosting/domain/payment/phone providers charge their own fees and need an adult account holder where required.</p></div>
+    </div>
+  </section>
+
   <section class="panel limits" aria-label="Honest limits">
     <h2><span class="sec-tag">03</span> What this is not</h2>
     <ul>
       <li><strong>Not published</strong> — no domain, hosting, ads account, inbox or social account is connected.</li>
-      <li><strong>Not a store</strong> — prices are placeholders, checkout does not exist here.</li>
+      <li><strong>Checkout is yours</strong> — products/orders work, real payment needs your Stripe/Whop link and adult account.</li>
       <li><strong>BYOK is real, billing is yours</strong> — model calls go from your browser to your provider and may cost your account tokens.</li>
       <li>Real launch needs domain, hosting, connected accounts, approval on every send, and an adult account holder for payments and ad accounts.</li>
     </ul>
@@ -199,5 +288,7 @@
 <script src="byok.js"></script>
 <script src="backend.js"></script>
 <script src="app.js"></script>
+<script src="clerk.js"></script>
+<script src="platform.js"></script>
 </body>
 </html>

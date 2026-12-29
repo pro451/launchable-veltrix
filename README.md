@@ -32,7 +32,7 @@ Open `index.html` in a browser, or serve the folder:
 `python3 -m http.server 8000 --directory ~/workspace/launchable`
 
 ## Test
-`node --test 'tests/*.test.js'` — 15 tests (generator + BYOK).
+`node --test 'tests/*.test.js'` — 26 tests (generator + BYOK + backend + platform).
 
 ## Backend (optional, zero dependencies)
 `server.js` — Node 18+ stdlib only, no npm install needed. Serves the
@@ -57,7 +57,7 @@ unchanged. Logged in: launches save projects, finished Vex drafts save as
 tasks, model calls use the proxy with direct/demo fallback.
 
 Run: `AUTH_SECRET=<long-random> npm start` → http://localhost:8787
-Env: see `.env.example`. Tests: `npm test` — 21 tests incl. proof the
+Env: see `.env.example`. Tests: `npm test` — 26 tests incl. proof the
 provider key and plaintext password never reach the DB file.
 
 ## Deploy (honest limits)
@@ -78,3 +78,27 @@ provider key and plaintext password never reach the DB file.
   volume keeps the JSON DB. Any VPS/own machine works the same way.
 - Before real users: persistent DB, email verification/password reset,
   HTTPS domain, backups, and an adult account holder for paid hosting.
+
+
+## Platform v2 — 13 categories, free/BYOK
+Feature matrix in the app (`#platform`): Vex tasks (schedule/recurring/approval/
+pause/retry), website versions/restore/publish-preview/domain steps, branding
+(SVG logo/colors/fonts/kit), commerce (products/discounts/orders + your
+Stripe/Whop https checkout link), marketing/social/email/research/SEO drafts,
+integrations config, analytics from real local/backend counts, security
+permissions + AES-GCM encrypted local vault note, free pricing.
+
+**Connect-required, never faked:** real payments (Stripe/Whop adult account),
+social posting, email sending/inbox, AI phone number, domain purchase/DNS,
+Gmail/Calendar/Sheets/Slack/Notion/HubSpot OAuth. Drafts and records work now;
+connecting those accounts is the unlock.
+
+**Clerk auth:** redeem Clerk Pro via GitHub Student Developer Pack → create
+Clerk app → paste **publishable** key (`pk_…`) in the Platform panel or set
+`CLERK_PUBLISHABLE_KEY` on backend (`GET /api/config` serves it). Secret keys
+(`sk_…`) are rejected in the browser. No Clerk = local scrypt/HMAC auth.
+
+**New APIs:** `GET /api/config`, `GET /api/features`, CRUD
+`/api/businesses|products|orders|integrations|events`, `GET /api/analytics`,
+project `PATCH` (versions/publish/customDomain/restore), task
+schedule/recurring/pause/retry. All owned per-user.
