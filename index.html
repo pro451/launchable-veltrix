@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchable — Idea in. Business out. | Veltrix Solutions</title>
+<meta name="description" content="Launchable by Veltrix Solutions: type one idea, get a generated business website preview and Vex, a demo AI employee drafting ads, social, email and support. Local demo, nothing published.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-row">
+    <span class="mast-brand">LAUNCHABLE</span>
+    <span class="mast-meta">by Veltrix Solutions</span>
+    <span class="mast-meta mast-right">Demo edition &middot; No. 001</span>
+  </div>
+  <div class="rule-thick"></div>
+  <p class="demo-strip"><strong>Honest demo:</strong> everything runs locally in your browser. No real website is published, no ad is launched, no email or post is sent, no payment is taken.</p>
+</header>
+
+<main>
+  <!-- TIMER PITCH -->
+  <section class="pitch" aria-label="45 second pitch">
+    <div class="pitch-copy">
+      <p class="kicker">The 45-second pitch</p>
+      <h1>Idea in.<br><span class="red">Business out.</span></h1>
+      <p class="lede">Type one sentence. Launchable builds the website preview. Vex, your AI employee, drafts the ads, posts, email and support. Before the timer dies.</p>
+      <form id="idea-form" class="idea-form">
+        <label for="idea-input">Your idea, one sentence</label>
+        <div class="idea-row">
+          <input id="idea-input" type="text" value="sell bananas to the world" maxlength="90" autocomplete="off">
+          <button type="submit" id="launch-btn">Launch it</button>
+        </div>
+        <div class="chips" role="group" aria-label="Example ideas">
+          <button type="button" class="chip" data-idea="sell bananas to the world">Bananas</button>
+          <button type="button" class="chip" data-idea="a coffee bakery for early risers">Bakery</button>
+          <button type="button" class="chip" data-idea="dog training coach in my city">Dog coach</button>
+          <button type="button" class="chip" data-idea="an ai agent security tool">AI tool</button>
+        </div>
+      </form>
+    </div>
+    <div class="timer-box" aria-label="Pitch timer">
+      <div class="timer-label">TIME TO LAUNCH</div>
+      <div class="timer" id="timer">45.00</div>
+      <ol class="pitch-steps" id="pitch-steps">
+        <li data-step="idea">Idea received</li>
+        <li data-step="site">Website generated</li>
+        <li data-step="ad">First ad drafted</li>
+        <li data-step="post">First post written</li>
+        <li data-step="done">Business open</li>
+      </ol>
+      <p class="timer-note" id="timer-note">Press Launch it. The clock is not your friend.</p>
+    </div>
+  </section>
+
+  <!-- GENERATED SITE -->
+  <section class="stage" aria-label="Generated website preview">
+    <div class="stage-head">
+      <h2><span class="sec-no">01</span> The website</h2>
+      <div class="stage-tools">
+        <span class="slug" id="site-slug">preview</span>
+        <button type="button" id="device-toggle">Phone view</button>
+        <button type="button" id="download-btn">Download HTML</button>
+      </div>
+    </div>
+    <div class="preview-wrap" id="preview-wrap">
+      <article class="preview" id="preview" aria-live="polite"></article>
+    </div>
+    <p class="fineprint">Preview only &mdash; generated from templates on this page. Download gives you a standalone HTML file of this preview; hosting and a domain are not included in the demo.</p>
+  </section>
+
+  <!-- VEX -->
+  <section class="vex" aria-label="Vex, the AI employee">
+    <div class="stage-head">
+      <h2><span class="sec-no">02</span> Vex, your AI employee</h2>
+      <span class="vex-status" id="vex-status">On shift &middot; drafts only</span>
+    </div>
+    <div class="vex-grid">
+      <div class="board-wrap">
+        <div class="task-buttons" role="group" aria-label="Assign Vex a task">
+          <button type="button" data-task="ad">Draft an ad</button>
+          <button type="button" data-task="social">Write a post</button>
+          <button type="button" data-task="email">Draft email</button>
+          <button type="button" data-task="support">Answer support</button>
+        </div>
+        <div class="board" id="board">
+          <div class="col" data-col="queued"><h3>Queued</h3><div class="cards"></div></div>
+          <div class="col" data-col="working"><h3>Vex working</h3><div class="cards"></div></div>
+          <div class="col" data-col="done"><h3>Done &mdash; approve</h3><div class="cards"></div></div>
+        </div>
+        <p class="fineprint">Simulated work. Every output is a draft for your approval; in this demo nothing is posted, sent or spent.</p>
+      </div>
+      <div class="chat-wrap">
+        <h3 class="chat-title">Text Vex</h3>
+        <div class="chat" id="chat" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" placeholder="make an ad" maxlength="120" autocomplete="off" aria-label="Message Vex">
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="limits" aria-label="Demo limits">
+    <h2><span class="sec-no">03</span> What this demo is not</h2>
+    <ul>
+      <li>Not a real AI model &mdash; templates and deterministic rules, running offline.</li>
+      <li>Not published &mdash; no domain, hosting, ads account, inbox or social account is connected.</li>
+      <li>Not a store &mdash; prices are placeholders, checkout does not exist here.</li>
+      <li>Real version needs: domain, hosting, connected accounts, your approval on every send, and an adult account holder for payments and ad accounts.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="rule-thick"></div>
+  <p><strong>LAUNCHABLE</strong> by Veltrix Solutions &middot; Founder: Hanshik Raj Nagula &middot; Original demo, built locally. Not affiliated with any other launch platform.</p>
+</footer>
+
+<script src="generator.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
