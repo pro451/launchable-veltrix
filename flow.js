@@ -183,14 +183,36 @@
     }
     render();
 
-    // If Clerk JS cannot load (offline/CSP), say so and surface the fallback.
+    // Clerk loading state, then fallback ONLY on a real load error (with a
+    // retry button) or a long 25s silence — never on a short timer, which
+    // used to replace a still-loading sign-in with the error message.
+    var clerkSlot = $('flow-clerk-signin');
+    if (clerkSlot && !state.completed && !state.auth && !clerkSlot.innerHTML.trim())
+      clerkSlot.innerHTML = '<p class="fineprint" id="flow-clerk-loading">Loading Clerk sign-in…</p>';
+    function clerkFailed(message) {
+      var slot = $('flow-clerk-signin');
+      if (state.completed || state.auth || !slot) return;
+      if (slot.querySelector('.cl-rootBox, .cl-signIn-root')) return; // rendered fine
+      slot.innerHTML = '<p class="fineprint">Clerk sign-in could not load in this browser'
+        + (message ? ' (' + message + ')' : '') + ' — retry, or use your Launchable account below.</p>'
+        + '<button type="button" class="smash" id="flow-clerk-retry">Retry Clerk sign-in</button>';
+      var b = $('flow-browser-account'); if (b) b.hidden = false;
+      var retry = $('flow-clerk-retry');
+      if (retry) retry.addEventListener('click', function () {
+        slot.innerHTML = '<p class="fineprint" id="flow-clerk-loading">Loading Clerk sign-in…</p>';
+        var C = window.LaunchableClerk;
+        if (C) C.mount(C.resolve(window.localStorage),
+          { signIn: slot, userButton: $('flow-clerk-user') }).catch(function () {});
+      });
+    }
+    window.addEventListener('launchable:clerk-error', function (e) {
+      clerkFailed(e.detail && e.detail.message);
+    });
     setTimeout(function () {
       var slot = $('flow-clerk-signin');
-      if (!state.completed && slot && !slot.innerHTML.trim() && !state.auth) {
-        slot.innerHTML = '<p class="fineprint">Clerk sign-in could not load in this browser — use your Launchable account below.</p>';
-        var b = $('flow-browser-account'); if (b) b.hidden = false;
-      }
-    }, 6000);
+      if (!state.completed && slot && !state.auth
+        && slot.querySelector('#flow-clerk-loading')) clerkFailed('timed out');
+    }, 25000);
 
     // Clerk (mounted by platform.js) announces sign-in/out.
     window.addEventListener('launchable:clerk', function (e) {
