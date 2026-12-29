@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Launchable — Smash idea. Get business. | Veltrix Solutions</title>
-<meta name="description" content="Launchable by Veltrix Solutions: type one idea, get a website preview and Vex, your AI employee. Bring your own API key — any OpenAI-compatible provider. Key stays in your browser.">
+<meta name="description" content="Launchable by Veltrix Solutions: type one idea, get a website preview and Vex, your AI employee. Workspace app: projects, website, products, tasks, marketing, analytics. Free local model (no key) or BYOK cloud.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23c8f542%22/><text x=%2218%22 y=%2272%22 font-size=%2264%22 font-family=%22Georgia%22>L!</text></svg>">
-<link rel="stylesheet" href="styles.css?v=crayon7">
+<link rel="stylesheet" href="styles.css?v=ws1">
 </head>
 <body>
 <script>try{var f=JSON.parse(localStorage.getItem('launchable.flow.v1')||'null');document.body.classList.add(f&&f.completed?'flow-done':'flow-gate');}catch(e){document.body.classList.add('flow-gate');}</script>
@@ -16,7 +16,7 @@
   <a class="side-logo" href="#top"><span class="logo-mark">L!</span><span>Launchable</span></a>
   <nav class="side-nav">
     <a href="#overview" data-nav>Overview</a><a href="#site" data-nav>Website</a>
-    <a href="#vex" data-nav>Vex employee</a><a href="#byok" data-nav>Your key</a>
+    <a href="#vex" data-nav>Vex employee</a><a href="#byok" data-nav>Model</a>
     <a href="#backend" data-nav>Workspace</a><a href="#platform" data-nav>Platform</a>
   </nav>
   <div class="side-card"><strong>Vex is on shift</strong><span>Approval-first, always.</span>
@@ -27,11 +27,11 @@
 <header class="topbar">
   <a class="logo" href="#top" aria-label="Launchable home"><span class="logo-mark">L!</span> Launchable</a>
   <nav class="topnav" aria-label="Sections">
-    <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Your key</a><a href="#backend">Backend</a><a href="#platform">Platform</a>
+    <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Model</a><a href="#backend">Backend</a><a href="#platform">Platform</a>
   </nav>
   <div class="top-actions">
     <span id="top-clerk-user"></span>
-    <span class="key-pill" id="key-pill" title="BYOK status">Vex ready · add key</span>
+    <span class="key-pill" id="key-pill" title="Model status">Vex ready · local or key</span>
     <button type="button" class="smash smash-small smash-alt" id="new-launch-btn">+ New launch</button>
     <button type="button" class="smash smash-small" id="palette-btn">⌘K Commands</button>
   </div>
@@ -42,11 +42,11 @@
   <section class="flow" id="flow" aria-label="Launch your business">
     <div class="flow-head">
       <p class="eyebrow"><span class="dot"></span> Launchable · Veltrix Solutions</p>
-      <h1 class="flow-title">Account. Task.<br><span class="hl">Key. Launch.</span></h1>
+      <h1 class="flow-title">Account. Task.<br><span class="hl">Model. Launch.</span></h1>
       <ol class="stepper" aria-label="Launch steps">
         <li><button type="button" data-flow-nav="1"><span class="step-num">1</span> Account</button></li>
         <li><button type="button" data-flow-nav="2"><span class="step-num">2</span> Tell Vex</button></li>
-        <li><button type="button" data-flow-nav="3"><span class="step-num">3</span> API key</button></li>
+        <li><button type="button" data-flow-nav="3"><span class="step-num">3</span> Model</button></li>
         <li><button type="button" data-flow-nav="4"><span class="step-num">4</span> Launch</button></li>
       </ol>
       <div class="flow-progress" aria-hidden="true"><i id="flow-progress-fill"></i></div>
@@ -105,12 +105,12 @@
     </div>
 
     <div class="flow-card" data-flow-step="3" hidden>
-      <h2><span class="sec-tag">3</span> Add your API key</h2>
-      <p class="panel-lede">Vex runs on <strong>your model, your key</strong> — OpenAI, OpenRouter, Groq, Ollama or any OpenAI-compatible provider. The key stays in this browser.</p>
+      <h2><span class="sec-tag">3</span> Pick your model — local free, or cloud key</h2>
+      <p class="panel-lede">EXE / this computer: <strong>local model, free, no API key</strong> (Ollama, LM Studio, llama.cpp). Or bring a cloud key — OpenAI, OpenRouter, Groq, any OpenAI-compatible provider. Keys stay in this browser.</p>
       <div id="flow-byok-slot"></div>
       <div class="byok-actions">
         <button type="button" class="smash smash-ghost" data-flow-back>← Tell Vex</button>
-        <button type="button" class="smash smash-big" id="flow-key-continue">Save key above, then continue →</button>
+        <button type="button" class="smash smash-big" id="flow-key-continue">Save model above, then continue →</button>
         <button type="button" class="smash smash-alt2" id="flow-key-skip">Continue with built-in writing</button>
       </div>
       <p class="byok-result" id="flow-key-result" role="status" aria-live="polite"></p>
@@ -125,7 +125,7 @@
         <div><dt>Model</dt><dd id="flow-sum-key">—</dd></div>
       </dl>
       <div class="byok-actions">
-        <button type="button" class="smash smash-ghost" data-flow-back>← API key</button>
+        <button type="button" class="smash smash-ghost" data-flow-back>← Model</button>
         <button type="button" class="smash smash-big" id="flow-launch">Launch my business →</button>
       </div>
     </div>
@@ -157,7 +157,7 @@
     <div class="hero-copy">
       <p class="eyebrow"><span class="dot"></span> Veltrix Solutions · 45-second launch</p>
       <h1>Smash idea.<br><span class="hl">Get business.</span></h1>
-      <p class="lede">One sentence in. Website out. Vex runs the ad, post, email and support — with <strong>your own API key</strong>, any provider, or start instantly.</p>
+      <p class="lede">One sentence in. Website out. Vex runs the ad, post, email and support — with a <strong>free local model (no key)</strong> or your own cloud API key — or start instantly.</p>
       <form id="idea-form" class="idea-form">
         <label for="idea-input">Your idea, one sentence</label>
         <div class="idea-row">
@@ -172,7 +172,7 @@
         </div>
       </form>
       <ul class="hero-points">
-        <li><strong>BYOK</strong> OpenAI · OpenRouter · Groq · Ollama · any compatible</li>
+        <li><strong>Local free</strong> Ollama · LM Studio · llama.cpp — no key &nbsp;·&nbsp; <strong>BYOK</strong> any cloud provider</li>
         <li><strong>Private</strong> key stored only in this browser</li>
         <li><strong>Drafts only</strong> nothing sends without your approval</li>
       </ul>
@@ -197,11 +197,30 @@
     <span>IDEA → WEBSITE → AD → POST → EMAIL → SUPPORT → OPEN&nbsp;·&nbsp;</span><span>IDEA → WEBSITE → AD → POST → EMAIL → SUPPORT → OPEN&nbsp;·&nbsp;</span>
   </div></div>
 
-  <section class="panel reveal" id="byok" aria-label="Bring your own API key">
+  <section class="panel reveal" id="byok" aria-label="Local model or bring your own API key">
     <div class="panel-head">
-      <h2><span class="sec-tag">KEY</span> Bring your own API key</h2>
-      <span class="status-chip" id="byok-status">Add your key</span>
+      <h2><span class="sec-tag">MODEL</span> Local model free — or bring your key</h2>
+      <span class="status-chip" id="byok-status">Pick local or key</span>
     </div>
+    <div class="byok-actions" role="group" aria-label="Model mode">
+      <button type="button" class="smash smash-big" id="mode-local">Local model · free · no key</button>
+      <button type="button" class="smash smash-ghost" id="mode-cloud">Cloud · bring your API key</button>
+      <button type="button" class="smash smash-alt" id="byok-detect">Detect local models</button>
+    </div>
+    <p class="hint" id="local-help">EXE users: install <strong>Ollama</strong> (ollama pull llama3.1), <strong>LM Studio</strong> (load model → start server :1234) or <strong>llama.cpp</strong> (llama-server --port 8080), keep it running, tap Detect, pick a model, Save. No key, no cost, prompts stay on your computer. Browser security: on the https website, browsers may block calls to http://localhost (mixed content / private-network access) — the EXE and http://localhost version are the reliable way to use local models. Only run local servers you trust; never expose them to the internet.</p>
+
+    <details class="local-guide" id="local-guide" open>
+      <summary><strong>Set up a free local model (5 minutes, no API key)</strong></summary>
+      <ol>
+        <li><strong>Install Ollama</strong> (easiest): <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a> for Windows/Mac/Linux. Or <a href="https://lmstudio.ai" target="_blank" rel="noopener">LM Studio</a>, or <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">llama.cpp</a>.</li>
+        <li><strong>Download a model</strong> — pick by RAM: 8 GB → <code>llama3.2:3b</code> · 16 GB → <code>qwen2.5:7b</code> or <code>llama3.1:8b</code>.
+          <span class="cmd"><code>ollama pull llama3.2:3b</code> <button type="button" class="smash smash-small smash-ghost" data-copy="ollama pull llama3.2:3b">Copy</button></span>
+          <span class="cmd"><code>ollama pull qwen2.5:7b</code> <button type="button" class="smash smash-small smash-ghost" data-copy="ollama pull qwen2.5:7b">Copy</button></span></li>
+        <li><strong>Keep it running</strong>: Ollama app open (or <code>ollama serve</code>), LM Studio → load model → Start server (:1234), llama.cpp → <code>llama-server --port 8080</code>.</li>
+        <li><strong>Connect here</strong>: tap <em>Local model · free · no key</em> → <em>Detect local models</em> → pick your model → <em>Save model</em> → <em>Test connection</em>. Then launch — Vex writes with your local model, projects save to your account/workspace.</li>
+      </ol>
+      <p class="hint"><strong>Not detected?</strong> ① Is the app/server actually running? ② Did a model finish downloading / get loaded? ③ Using the https website? Browsers block https → http://localhost — use the Windows EXE or <code>npx launchable-veltrix</code> (http://localhost) instead. ④ Firewall prompt? Allow private-network access for Ollama/LM Studio. ⑤ Still stuck: pick the provider manually, check the base URL port (11434 / 1234 / 8080), type the exact model name, Test.</p>
+    </details>
     <p class="panel-lede">Any OpenAI-compatible key works. It is saved <strong>only in this browser</strong> (localStorage) and sent <strong>only to the base URL you pick</strong> as an Authorization header. Direct mode sends it nowhere else; optional backend proxy mode sends it per request to your own backend, which never stores it. Clear it any time.</p>
     <form id="byok-form" class="byok-grid" autocomplete="off">
       <label>Provider
@@ -211,23 +230,23 @@
         <input id="byok-base" type="url" inputmode="url" placeholder="https://api.openai.com/v1" spellcheck="false">
       </label>
       <label>Model
-        <input id="byok-model" type="text" placeholder="gpt-4o-mini" spellcheck="false">
+        <input id="byok-model" type="text" list="byok-models" placeholder="llama3.1 or gpt-4o-mini" spellcheck="false"><datalist id="byok-models"></datalist>
       </label>
-      <label>API key
+      <label id="byok-key-label">API key (cloud only — local needs none)
         <span class="key-row">
           <input id="byok-key" type="password" placeholder="sk-…" spellcheck="false" autocomplete="off">
           <button type="button" class="smash smash-small smash-ghost" id="byok-show">Show</button>
         </span>
       </label>
       <div class="byok-actions">
-        <button type="submit" class="smash" id="byok-save">Save key in browser</button>
+        <button type="submit" class="smash" id="byok-save">Save model in browser</button>
         <button type="button" class="smash smash-alt" id="byok-test">Test connection</button>
-        <button type="button" class="smash smash-danger" id="byok-clear">Clear key</button>
+        <button type="button" class="smash smash-danger" id="byok-clear">Clear model/key</button>
       </div>
       <p class="hint" id="byok-hint"></p>
       <p class="byok-result" id="byok-result" role="status" aria-live="polite"></p>
     </form>
-    <p class="fineprint">Honest limits: browser calls need the provider to allow CORS. OpenRouter and local Ollama usually work; some providers block browsers — then Vex uses built-in writing and tells you. Your provider may charge your account per token; test uses a tiny reply. Never paste a key into a site you do not trust — check the base URL before saving.</p>
+    <p class="fineprint">Honest limits: browser calls need the provider to allow CORS. Local Ollama/LM Studio/llama.cpp work best from the EXE or http://localhost; https sites may be blocked from http://localhost by the browser. Some cloud providers block browsers — then Vex uses built-in writing and tells you. Your provider may charge your account per token; test uses a tiny reply. Never paste a key into a site you do not trust — check the base URL before saving.</p>
   </section>
 
   <section class="panel reveal" id="site" aria-label="Generated website preview">
@@ -422,5 +441,6 @@
 <script src="platform.js?v=clerkfix3"></script>
 <script src="ui.js"></script>
 <script src="flow.js?v=clerkfix3"></script>
+<script src="workspace.js?v=ws1"></script>
 </body>
 </html>

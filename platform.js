@@ -137,7 +137,8 @@
 
   function init(){
     if(!$('feature-matrix')) return;
-    renderMatrix(); renderBrand(); renderProducts(); renderOrders(); renderTasks(); renderIntegrations(); renderAnalytics();
+    window.addEventListener('launchable:platform-updated',function(){ state=load(); renderProducts(); renderOrders(); renderTasks(); renderAnalytics(); });
+  renderMatrix(); renderBrand(); renderProducts(); renderOrders(); renderTasks(); renderIntegrations(); renderAnalytics();
     $('brand-form').addEventListener('submit',function(e){ e.preventDefault();
       state.brand={color:$('brand-color').value,accent:$('brand-accent').value,font:$('brand-font').value}; save(); renderBrand(); msg('brand-result','Brand applied to preview.'); });
     $('logo-download').addEventListener('click',function(){ download('logo.svg',logoSvg(bizName(),state.brand.color,state.brand.accent),'image/svg+xml'); });

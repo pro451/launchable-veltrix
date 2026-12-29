@@ -15,7 +15,7 @@
   var STEPS = [
     { n: 1, id: 'account', label: 'Account' },
     { n: 2, id: 'tell-vex', label: 'Tell Vex' },
-    { n: 3, id: 'api-key', label: 'API key' },
+    { n: 3, id: 'api-key', label: 'Model' },
     { n: 4, id: 'launch', label: 'Launch' }
   ];
 
@@ -79,9 +79,9 @@
     try {
       var cfg = window.LaunchableBYOK && window.LaunchableBYOK.loadConfig(window.localStorage);
       if (cfg) return window.LaunchableBYOK.providerById(cfg.provider).label + ' · ' + cfg.model +
-        ' · key ' + window.LaunchableBYOK.maskKey(cfg.apiKey);
+        (window.LaunchableBYOK.isLocalConfig(cfg) ? ' · local, no key' : ' · key ' + window.LaunchableBYOK.maskKey(cfg.apiKey));
     } catch (e) {}
-    return 'Built-in writing (add a key any time in the dashboard)';
+    return 'Built-in writing (add a local model or key any time)';
   }
   function result(id, text, ok) {
     var el = $(id); if (!el) return;
@@ -120,7 +120,7 @@
     if ($('flow-sum-task')) $('flow-sum-task').textContent = state.task || '—';
     if ($('flow-sum-key')) $('flow-sum-key').textContent = keyLabel();
     var cont3 = $('flow-key-continue');
-    if (cont3) cont3.textContent = hasKey() ? 'Key saved — continue →' : 'Save key above, then continue →';
+    if (cont3) cont3.textContent = hasKey() ? 'Model saved — continue →' : 'Save model above, then continue →';
   }
 
   function go(step) {
@@ -252,13 +252,13 @@
     // Step 3 — API key (the real BYOK panel lives in the slot).
     if ($('flow-key-continue')) $('flow-key-continue').addEventListener('click', function () {
       if (hasKey()) { state.keySkipped = false; persist(); go(4); return; }
-      var keyInput = $('byok-key');
-      if (keyInput && keyInput.value.trim()) {
-        result('flow-key-result', 'Tap “Save key in browser” in the panel above, then continue.', false);
+      var keyInput = $('byok-key'); var modelInput = $('byok-model');
+      if ((keyInput && keyInput.value.trim()) || (modelInput && modelInput.value.trim())) {
+        result('flow-key-result', 'Tap “Save model in browser” in the panel above, then continue.', false);
         var saveBtn = $('byok-save'); if (saveBtn) saveBtn.focus();
         return;
       }
-      result('flow-key-result', 'Add and save your API key above, or continue with built-in writing.', false);
+      result('flow-key-result', 'Pick a free local model (Detect above, no key) or save a cloud key, or continue with built-in writing.', false);
     });
     if ($('flow-key-skip')) $('flow-key-skip').addEventListener('click', function () {
       state.keySkipped = true; persist(); go(4);

@@ -1,7 +1,7 @@
 {
   "name": "launchable-veltrix",
-  "version": "1.0.0",
-  "description": "Launchable by Veltrix Solutions \u2014 idea in, business out, with Vex. Node backend, MongoDB Atlas persistent DB optional.",
+  "version": "1.0.1",
+  "description": "Launchable by Veltrix Solutions \u2014 idea in, business out, with Vex. Free local model (Ollama/LM Studio/llama.cpp, no key) or BYOK cloud. Backend + Mongo optional.",
   "engines": {
     "node": ">=18"
   },
@@ -30,7 +30,11 @@
     "ai-employee",
     "byok",
     "business-builder",
-    "clerk"
+    "clerk",
+    "local-model",
+    "ollama",
+    "lm-studio",
+    "llama.cpp"
   ],
   "files": [
     "bin",
@@ -49,6 +53,7 @@
     "ui.js",
     "vercel.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "workspace.js"
   ]
 }

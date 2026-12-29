@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 NODE_VER="${NODE_VER:-v22.14.0}"
 mkdir -p dist .exe-build
 # 1. embed frontend assets
-node -e "const fs=require('fs');const files=['index.html','styles.css','app.js','byok.js','generator.js','backend.js','platform.js','clerk.js','flow.js','ui.js','README.md'];const o={};for(const f of files)o[f]=fs.readFileSync(f,'utf8');fs.writeFileSync('scripts/assets.generated.js','module.exports='+JSON.stringify(o)+';')"
+node -e "const fs=require('fs');const files=['index.html','styles.css','app.js','byok.js','generator.js','backend.js','platform.js','clerk.js','flow.js','ui.js','workspace.js','README.md'];const o={};for(const f of files)o[f]=fs.readFileSync(f,'utf8');fs.writeFileSync('scripts/assets.generated.js','module.exports='+JSON.stringify(o)+';')"
 # 2. bundle to single CJS (mongodb stays external/lazy; file DB is default in exe)
 npx -y esbuild scripts/exe-entry.js --bundle --platform=node --target=node22 --external:mongodb --outfile=.exe-build/bundle.cjs
 # 3. SEA blob

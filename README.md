@@ -170,3 +170,23 @@ instance / pilot scale; many concurrent serverless instances can overwrite
 each other's snapshots (last writer wins). Before heavy multi-instance
 traffic, move routes to per-document queries. Backups: Atlas M0 has no
 continuous backup — export periodically once real users exist.
+
+
+## Local model — free, no API key (EXE / localhost)
+
+You do **not** need an API key. Run a model on your own computer and Vex uses it:
+
+- **Ollama**: install from ollama.com, `ollama pull llama3.1`, keep Ollama running (`http://localhost:11434/v1`).
+- **LM Studio**: load a model, start the local server on port 1234 (`http://localhost:1234/v1`), enable CORS if offered.
+- **llama.cpp**: `llama-server --port 8080` (`http://localhost:8080/v1`).
+- **Custom local**: any OpenAI-compatible server on `localhost` / `127.0.0.1`.
+
+In Launchable: **Local model · free · no key → Detect local models → pick model → Save → Test**. Prompts stay on your computer; local calls go browser → localhost directly, never through the cloud backend.
+
+Browser security: on the https website, browsers may block `http://localhost` calls (mixed content / private-network access). The Windows EXE and `http://localhost` version are the reliable way to use local models. Only run local servers you trust and never expose them to the internet. Cloud BYOK still works if you prefer it.
+
+## Workspace app (not a chat)
+
+After onboarding you land in a real workspace: **Dashboard** (Vex action buttons + activity), **Projects** (save/open/export businesses), **Website** (preview, edit via versions, publish steps, download HTML), **Products & orders**, **Tasks** (board + scheduled, approve/pause/retry), **Branding** (logo/colors/brand kit), **Marketing** (7-day calendar + campaign/social/email drafts), **Analytics**, **Integrations**, **Settings · Model** (free local model or cloud key).
+
+Vex executes actions — Create website page, Create product, Build 7-day campaign, Create launch tasks, Make brand kit — creating real pages/products/tasks/calendar entries/files, powered by your local model when connected. Chat is only an optional "Ask Vex" drawer in Tasks.

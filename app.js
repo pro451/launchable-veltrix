@@ -18,6 +18,7 @@
     else { el.textContent = 'Workspace · this browser'; el.classList.remove('on'); }
   }
   function backendChat(messages, maxTokens) {
+    if (byok && B.isLocalConfig(byok)) return B.chat(byok, messages, null, { maxTokens: maxTokens }); // local: browser -> localhost direct, never via cloud backend
     if (backend && backendCfg.token) return backend.byokChat(byok, messages, { maxTokens: maxTokens });
     return B.chat(byok, messages, null, { maxTokens: maxTokens });
   }
@@ -115,7 +116,7 @@
           vexSay('Your provider call failed, so I wrote it myself. Reason: ' + err.message);
         });
       } else {
-        setTimeout(function () { done(G.taskOutput(kind, bizSnapshot), 'Written by Vex · add your key for your model'); }, 1300);
+        setTimeout(function () { done(G.taskOutput(kind, bizSnapshot), 'Written by Vex · add a local model or key for your model'); }, 1300);
       }
     }, 420);
   }
@@ -140,24 +141,29 @@
   function refreshByokUI() {
     var pill = $('key-pill'), status = $('byok-status');
     if (byok) {
-      var label = B.providerById(byok.provider).label + ' · ' + byok.model + ' · key ' + B.maskKey(byok.apiKey);
-      pill.textContent = 'BYOK on · ' + B.maskKey(byok.apiKey); pill.classList.add('on');
+      var isLocal = B.isLocalConfig(byok);
+      var label = B.providerById(byok.provider).label + ' · ' + byok.model + (isLocal ? ' · local, no key' : ' · key ' + B.maskKey(byok.apiKey));
+      pill.textContent = isLocal ? 'Local model · ' + byok.model : 'BYOK on · ' + B.maskKey(byok.apiKey); pill.classList.add('on');
       status.textContent = label; status.classList.add('on');
       $('vex-status').textContent = 'On shift · your model · drafts only';
       $('chat-badge').textContent = byok.model;
-      $('vex-mode-note').textContent = 'BYOK mode: Vex writes with ' + byok.model + ' via ' + byok.baseUrl + '. Calls go browser → your provider only. Drafts only, nothing sends.';
+      $('vex-mode-note').textContent = (isLocal ? 'Local mode: Vex writes with ' + byok.model + ' on your computer via ' + byok.baseUrl + '. Free, no key, prompts stay local.' : 'BYOK mode: Vex writes with ' + byok.model + ' via ' + byok.baseUrl + '. Calls go browser → your provider only.') + ' Drafts only, nothing sends.';
     } else {
-      pill.textContent = 'Vex ready · add key'; pill.classList.remove('on');
-      status.textContent = 'Add your key'; status.classList.remove('on');
+      pill.textContent = 'Vex ready · local or key'; pill.classList.remove('on');
+      status.textContent = 'Pick local or key'; status.classList.remove('on');
       $('vex-status').textContent = 'On shift · drafts only';
       $('chat-badge').textContent = 'Vex AI';
-      $('vex-mode-note').textContent = 'Vex writes instantly out of the box. Add your key above and Vex writes with your model instead.';
+      $('vex-mode-note').textContent = 'Vex writes instantly out of the box. Pick a free local model (no key) or add a cloud key above and Vex writes with your model instead.';
     }
   }
   function fillProvider(id, keepValues) {
     var p = B.providerById(id);
     if (!keepValues) { $('byok-base').value = p.baseUrl; $('byok-model').value = p.model; }
     $('byok-hint').textContent = p.hint;
+    var keyLabel = $('byok-key-label'); if (keyLabel) keyLabel.style.display = p.local ? 'none' : '';
+    if (p.local) $('byok-key').value = '';
+    var ml = $('mode-local'), mc = $('mode-cloud');
+    if (ml && mc) { ml.className = 'smash ' + (p.local ? 'smash-big' : 'smash-ghost'); mc.className = 'smash ' + (p.local ? 'smash-ghost' : 'smash-big'); }
   }
   (function initByok() {
     var sel = $('byok-provider');
@@ -168,7 +174,7 @@
       sel.value = byok.provider; $('byok-base').value = byok.baseUrl;
       $('byok-model').value = byok.model; $('byok-key').value = byok.apiKey;
       fillProvider(byok.provider, true);
-      setResult('Key loaded from this browser (' + B.maskKey(byok.apiKey) + '). Test it or just launch.', true);
+      setResult(B.isLocalConfig(byok) ? 'Local model loaded: ' + byok.model + ' (no key). Test it or just launch.' : 'Key loaded from this browser (' + B.maskKey(byok.apiKey) + '). Test it or just launch.', true);
     } else { sel.value = 'openrouter'; fillProvider('openrouter', false); }
     sel.addEventListener('change', function () { fillProvider(sel.value, false); });
     $('byok-show').addEventListener('click', function () {
@@ -181,23 +187,46 @@
       if (!v.ok) { setResult(v.errors.join(' '), false); return; }
       try { B.saveConfig(window.localStorage, v.config); } catch (err) { setResult('Browser refused local storage: ' + err.message, false); return; }
       byok = v.config; refreshByokUI();
-      setResult('Saved in this browser only. Key ' + B.maskKey(byok.apiKey) + ' → ' + byok.baseUrl + ' (' + byok.model + '). Now test the connection.', true);
-      vexSay('Key saved. I will write with ' + byok.model + ' now. Drafts only, you approve everything.');
+      setResult(B.isLocalConfig(byok) ? 'Saved. Local model ' + byok.model + ' via ' + byok.baseUrl + ' — free, no key. Now test the connection.' : 'Saved in this browser only. Key ' + B.maskKey(byok.apiKey) + ' → ' + byok.baseUrl + ' (' + byok.model + '). Now test the connection.', true);
+      vexSay((B.isLocalConfig(byok) ? 'Local model saved. ' : 'Key saved. ') + 'I will write with ' + byok.model + ' now. Drafts only, you approve everything.');
     });
     $('byok-test').addEventListener('click', function () {
       var cfg = readForm(), v = B.validateConfig(cfg);
       if (!v.ok) { setResult(v.errors.join(' '), false); return; }
       var btn = this; btn.disabled = true; setResult('Testing… calling ' + v.config.baseUrl + ' from your browser.', null);
       B.testConnection(v.config).then(function (r) {
-        setResult('Connection works. Model replied: “' + r.reply + '” Save the key to use it for Vex.', true);
+        setResult('Connection works. Model replied: “' + r.reply + '” Save the model to use it for Vex.', true);
       }).catch(function (err) { setResult('Test failed: ' + err.message, false); })
         .then(function () { btn.disabled = false; });
     });
     $('byok-clear').addEventListener('click', function () {
       try { B.clearConfig(window.localStorage); } catch (e) {}
       byok = null; $('byok-key').value = ''; refreshByokUI();
-      setResult('Key cleared from this browser.', true);
-      vexSay('Key cleared. I keep writing either way.');
+      setResult('Model/key cleared from this browser.', true);
+      vexSay('Cleared. I keep writing either way.');
+    });
+    document.querySelectorAll('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { var t = b.getAttribute('data-copy'); if (navigator.clipboard) navigator.clipboard.writeText(t); b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }); });
+    if ($('mode-local')) $('mode-local').addEventListener('click', function () { sel.value = 'ollama'; fillProvider('ollama', false); setResult('Local mode: no API key. Tap Detect local models, pick a model, Save.', true); });
+    if ($('mode-cloud')) $('mode-cloud').addEventListener('click', function () { sel.value = 'openrouter'; fillProvider('openrouter', false); setResult('Cloud mode: paste your API key, Save. Or go local — free, no key.', true); });
+    if ($('byok-detect')) $('byok-detect').addEventListener('click', function () {
+      var btn = this; btn.disabled = true;
+      setResult('Detecting Ollama :11434, LM Studio :1234, llama.cpp :8080 on this computer…', null);
+      B.detectLocal().then(function (results) {
+        var found = results.filter(function (r) { return r.ok; });
+        var dl = $('byok-models'); if (dl) { dl.innerHTML = ''; }
+        var all = [];
+        found.forEach(function (r) { r.models.forEach(function (m) { all.push(m); if (dl) { var o = document.createElement('option'); o.value = m; dl.appendChild(o); } }); });
+        if (!found.length) {
+          setResult('No local model server found. Start Ollama, LM Studio server, or llama.cpp on this computer, then Detect again. On the https website the browser may block http://localhost — use the EXE / localhost app for local models.', false);
+          return;
+        }
+        if (!all.length) { setResult('Local server found (' + found.map(function(r){return r.label;}).join(', ') + ') but no model is downloaded/loaded yet. Ollama: run ollama pull llama3.2:3b. LM Studio: load a model first. Then Detect again.', false); return; }
+        var first = found[0];
+        sel.value = first.id; fillProvider(first.id, false);
+        if (first.models.length) $('byok-model').value = first.models[0];
+        setResult('Found ' + found.map(function (r) { return r.label + ' (' + (r.models.length ? r.models.join(', ') : 'no models loaded') + ')'; }).join(' · ') + '. Pick a model, then Save — no key needed.', true);
+      }).catch(function (err) { setResult('Detect failed: ' + err.message, false); })
+        .then(function () { btn.disabled = false; });
     });
     refreshByokUI();
   })();
@@ -296,7 +325,7 @@
     { label: 'Write a social post', hint: 'Vex task', run: function () { addTask('social'); } },
     { label: 'Draft the email', hint: 'Vex task', run: function () { addTask('email'); } },
     { label: 'Answer support', hint: 'Vex task', run: function () { addTask('support'); } },
-    { label: 'Add / change API key', hint: 'BYOK', run: function () { $('byok').scrollIntoView({ behavior: 'smooth' }); $('byok-key').focus(); } },
+    { label: 'Local model / API key', hint: 'MODEL', run: function () { $('byok').scrollIntoView({ behavior: 'smooth' }); $('byok-key').focus(); } },
     { label: 'Test API connection', hint: 'BYOK', run: function () { $('byok-test').click(); } },
     { label: 'Clear API key', hint: 'BYOK', run: function () { $('byok-clear').click(); } },
     { label: 'Toggle phone preview', hint: 'Website', run: function () { $('device-toggle').click(); $('site').scrollIntoView({ behavior: 'smooth' }); } },

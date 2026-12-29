@@ -8,11 +8,11 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const mem = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
 
 test('stepper order: 1 Account 2 Tell Vex 3 API key 4 Launch', () => {
-  assert.deepEqual(Flow.STEPS.map((s) => s.label), ['Account', 'Tell Vex', 'API key', 'Launch']);
+  assert.deepEqual(Flow.STEPS.map((s) => s.label), ['Account', 'Tell Vex', 'Model', 'Launch']);
   const html = read('index.html');
   const labels = [...html.matchAll(/data-flow-nav="(\d)"><span class="step-num">\d<\/span> ([^<]+)</g)]
     .map((m) => [m[1], m[2]]);
-  assert.deepEqual(labels, [['1', 'Account'], ['2', 'Tell Vex'], ['3', 'API key'], ['4', 'Launch']]);
+  assert.deepEqual(labels, [['1', 'Account'], ['2', 'Tell Vex'], ['3', 'Model'], ['4', 'Launch']]);
   for (const id of ['flow-clerk-signin', 'flow-local-form', 'flow-task', 'flow-byok-slot', 'flow-launch', 'new-launch-btn'])
     assert.ok(html.includes(id), id);
   assert.ok(html.indexOf('id="flow"') < html.indexOf('id="overview"'), 'flow is first page, dashboard after');
