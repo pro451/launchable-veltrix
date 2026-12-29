@@ -34,8 +34,9 @@ Open `index.html` in a browser, or serve the folder:
 ## Test
 `node --test 'tests/*.test.js'` — generator + BYOK + backend + platform + Vercel handler tests.
 
-## Backend (optional, zero dependencies)
-`server.js` — Node 18+ stdlib only, no npm install needed. Serves the
+## Backend
+`server.js` — Node 18+ stdlib; the only dependency is the `mongodb` driver,
+loaded only when `MONGODB_URI` is set (`npm install` before deploy). Serves the
 frontend plus REST API:
 
 - `GET /api/health`
@@ -50,7 +51,8 @@ frontend plus REST API:
   provider CORS. SSRF guards: https only, private/metadata hosts blocked,
   local Ollama only with `ALLOW_LOCAL_PROVIDER=1` (self-hosting).
 - CORS (`CORS_ORIGIN`), in-memory rate limits, 256KB body cap, security headers.
-- Storage: atomic JSON file DB at `DATA_FILE` (default `data/db.json`).
+- Storage: **MongoDB Atlas when `MONGODB_URI` is set (persistent)**,
+  otherwise atomic JSON file DB at `DATA_FILE` (default `data/db.json`).
 
 Frontend: Backend panel takes a backend URL + login. No URL = workspace in this browser,
 unchanged. Logged in: launches save projects, finished Vex drafts save as
@@ -78,15 +80,14 @@ provider key and plaintext password never reach the DB file.
   build command. Static frontend is served from root; `/api/*` rewrites to
   the Node function exporting `server.js`'s handler. Set `AUTH_SECRET`
   (long random) in Vercel env or login tokens break across cold starts.
-  Honest limit: the JSON DB writes to `/tmp`, which is ephemeral and
-  per-instance on Vercel — accounts/projects can vanish on redeploy or
-  scale-out. Fine for launch/pilot; move to a real DB (Neon/Supabase/Appwrite)
-  before real users. BYOK proxy works serverless (45s provider timeout,
+  Set `MONGODB_URI` (Atlas, below) for persistent data. Without it the
+  JSON DB writes to `/tmp`, ephemeral and per-instance — accounts/projects
+  can vanish on redeploy or scale-out. BYOK proxy works serverless (45s provider timeout,
   under Vercel function limits on free tier for typical calls).
 - **Docker** (`Dockerfile`): `docker build -t launchable . && docker run
   -p 8787:8787 -v launchable-data:/data -e AUTH_SECRET=... launchable` —
   volume keeps the JSON DB. Any VPS/own machine works the same way.
-- Before real users: persistent DB, email verification/password reset,
+- Before real users: email verification/password reset,
   HTTPS domain, backups, and an adult account holder for paid hosting.
 
 
@@ -112,7 +113,46 @@ per-deploy with `CLERK_PUBLISHABLE_KEY` (use a `pk_live_…` key + custom SSO
 credentials for production). Secret keys (`sk_…`) are rejected in the
 browser. Local scrypt/HMAC auth remains as fallback.
 
+**Flow v4 (first page):** sign up / log in (Clerk gate, local backend auth
+and browser workspace fallbacks) → Tell Vex your business/task → add your
+BYOK API key (or continue with built-in writing) → Launch into the dashboard
+with the business generated. Stepper: 1 Account · 2 Tell Vex · 3 API key ·
+4 Launch (`flow.js`, state in `launchable.flow.v1`, never passwords/keys).
+Returning users who finished land on the dashboard; **+ New launch** reopens
+the flow.
+
 **New APIs:** `GET /api/config`, `GET /api/features`, CRUD
 `/api/businesses|products|orders|integrations|events`, `GET /api/analytics`,
 project `PATCH` (versions/publish/customDomain/restore), task
 schedule/recurring/pause/retry. All owned per-user.
+
+## Persistent DB — MongoDB Atlas
+Set `MONGODB_URI` and all data survives redeploys/restarts/serverless
+cold starts. Unset = file DB fallback (local only).
+
+Collections (auto-created with indexes on first connect): `users`,
+`projects`, `tasks`, `businesses`, `products`, `orders`, `waitlist`,
+`integrations`, `events`. Unique `id` everywhere, unique `email` on
+users/waitlist, `userId` index on owned collections. Database name from
+`MONGODB_DB` (default `launchable`). If Atlas is empty and a local file
+DB has data, it is migrated up once on first connect. `GET /api/health`
+and `GET /api/config` report `database: {mode, persistent, ready}`; if
+Atlas is unreachable the API returns 503 instead of silently losing data.
+
+Setup (free M0 cluster; GitHub Student Pack includes $50 Atlas credit):
+1. Redeem MongoDB Atlas from the Student Pack, create a free **M0** cluster.
+2. Database Access → add a DB user with a strong generated password.
+3. Network Access → allow your host. Vercel/Render free tiers have no fixed
+   egress IP, so `0.0.0.0/0` is the practical option — the DB password is
+   then the only gate, keep it long, unique, and only in host env vars.
+4. Connect → Drivers → copy the `mongodb+srv://…` string, fill in the DB
+   user/password, set it as `MONGODB_URI` in Vercel/Render env (never in
+   git, never in frontend code). Redeploy, check `/api/health` shows
+   `"database":{"mode":"mongodb","persistent":true,"ready":true}`.
+
+Honest limits: the server caches collections in memory and writes through
+on every save (awaited before responding). That is correct for one
+instance / pilot scale; many concurrent serverless instances can overwrite
+each other's snapshots (last writer wins). Before heavy multi-instance
+traffic, move routes to per-document queries. Backups: Atlas M0 has no
+continuous backup — export periodically once real users exist.

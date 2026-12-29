@@ -13,7 +13,7 @@ test('UI v3 dashboard shell: sidebar, overview, gallery, chart, palette', () => 
 });
 
 test('no demo/mock/fake wording in user-facing frontend', () => {
-  for (const f of ['index.html', 'app.js', 'generator.js', 'platform.js', 'byok.js', 'backend.js', 'ui.js']) {
+  for (const f of ['index.html', 'app.js', 'generator.js', 'platform.js', 'byok.js', 'backend.js', 'ui.js', 'flow.js']) {
     assert.doesNotMatch(read(f), /\bdemo\b|\bmock\b|\bfake\b/i, f);
   }
 });

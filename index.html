@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<script>try{var f=JSON.parse(localStorage.getItem('launchable.flow.v1')||'null');document.body.classList.add(f&&f.completed?'flow-done':'flow-gate');}catch(e){document.body.classList.add('flow-gate');}</script>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
 <aside class="sidebar" aria-label="Dashboard">
@@ -19,7 +20,8 @@
     <a href="#backend" data-nav>Workspace</a><a href="#platform" data-nav>Platform</a>
   </nav>
   <div class="side-card"><strong>Vex is on shift</strong><span>Approval-first, always.</span>
-  <button type="button" class="smash smash-small" id="side-palette">⌘K Commands</button></div>
+  <button type="button" class="smash smash-small" id="side-new-launch">+ New launch</button>
+  <button type="button" class="smash smash-small smash-ghost" id="side-palette">⌘K Commands</button></div>
 </aside>
 
 <header class="topbar">
@@ -28,12 +30,102 @@
     <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Your key</a><a href="#backend">Backend</a><a href="#platform">Platform</a>
   </nav>
   <div class="top-actions">
+    <span id="top-clerk-user"></span>
     <span class="key-pill" id="key-pill" title="BYOK status">Vex ready · add key</span>
+    <button type="button" class="smash smash-small smash-alt" id="new-launch-btn">+ New launch</button>
     <button type="button" class="smash smash-small" id="palette-btn">⌘K Commands</button>
   </div>
 </header>
 
 <main id="top">
+
+  <section class="flow" id="flow" aria-label="Launch your business">
+    <div class="flow-head">
+      <p class="eyebrow"><span class="dot"></span> Launchable · Veltrix Solutions</p>
+      <h1 class="flow-title">Account. Task.<br><span class="hl">Key. Launch.</span></h1>
+      <ol class="stepper" aria-label="Launch steps">
+        <li><button type="button" data-flow-nav="1"><span class="step-num">1</span> Account</button></li>
+        <li><button type="button" data-flow-nav="2"><span class="step-num">2</span> Tell Vex</button></li>
+        <li><button type="button" data-flow-nav="3"><span class="step-num">3</span> API key</button></li>
+        <li><button type="button" data-flow-nav="4"><span class="step-num">4</span> Launch</button></li>
+      </ol>
+      <div class="flow-progress" aria-hidden="true"><i id="flow-progress-fill"></i></div>
+    </div>
+
+    <div class="flow-card" data-flow-step="1">
+      <h2><span class="sec-tag">1</span> Sign up / log in</h2>
+      <p class="panel-lede">Create your Launchable account with Clerk — GitHub, Google or email. Your business, Vex tasks and approvals live behind your account.</p>
+      <div id="flow-clerk-signin" class="flow-clerk"></div>
+      <div id="flow-clerk-user"></div>
+      <div class="flow-divider"><span>or Launchable account</span></div>
+      <form id="flow-local-form" class="byok-grid" autocomplete="on">
+        <label>Email<input id="flow-email" type="email" placeholder="you@example.com" autocomplete="username"></label>
+        <label>Password<input id="flow-password" type="password" placeholder="8+ characters" autocomplete="current-password"></label>
+        <div class="byok-actions">
+          <button type="submit" class="smash">Log in</button>
+          <button type="button" class="smash smash-alt" id="flow-signup">Create account</button>
+          <button type="button" class="smash smash-ghost" id="flow-browser-account" hidden>Continue in this browser</button>
+        </div>
+        <p class="byok-result" id="flow-auth-result" role="status" aria-live="polite"></p>
+      </form>
+      <p class="fineprint">Passwords are hashed on the backend; the session stays in this browser. Clerk sign-in is handled by Clerk — Launchable never sees that password.</p>
+    </div>
+
+    <div class="flow-card" data-flow-step="2" hidden>
+      <h2><span class="sec-tag">2</span> Tell Vex your business</h2>
+      <p class="panel-lede">One sentence. Vex builds the website, then drafts the ad, post, email and support replies for your approval.</p>
+      <form id="flow-task-form">
+        <label class="flow-label" for="flow-task">Business or task for Vex</label>
+        <textarea id="flow-task" rows="3" maxlength="500" placeholder="sell bananas to the world"></textarea>
+        <div class="chips" role="group" aria-label="Example businesses">
+          <button type="button" class="chip" data-flow-idea="sell bananas to the world">🍌 Bananas</button>
+          <button type="button" class="chip" data-flow-idea="a coffee bakery for early risers">Bakery</button>
+          <button type="button" class="chip" data-flow-idea="dog training coach in my city">Dog coach</button>
+          <button type="button" class="chip" data-flow-idea="an ai agent security tool">AI tool</button>
+        </div>
+        <label class="flow-label" for="flow-first-task">First job for Vex</label>
+        <select id="flow-first-task" class="flow-select">
+          <option value="launch-pack">Website + ad + social post</option>
+          <option value="ad">First ad</option>
+          <option value="social">Social launch post</option>
+          <option value="email">Launch email</option>
+          <option value="support">Support replies</option>
+          <option value="research">Market research</option>
+        </select>
+        <div class="byok-actions">
+          <button type="button" class="smash smash-ghost" data-flow-back>← Account</button>
+          <button type="submit" class="smash smash-big">Tell Vex →</button>
+        </div>
+        <p class="byok-result" id="flow-task-result" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div class="flow-card" data-flow-step="3" hidden>
+      <h2><span class="sec-tag">3</span> Add your API key</h2>
+      <p class="panel-lede">Vex runs on <strong>your model, your key</strong> — OpenAI, OpenRouter, Groq, Ollama or any OpenAI-compatible provider. The key stays in this browser.</p>
+      <div id="flow-byok-slot"></div>
+      <div class="byok-actions">
+        <button type="button" class="smash smash-ghost" data-flow-back>← Tell Vex</button>
+        <button type="button" class="smash smash-big" id="flow-key-continue">Save key above, then continue →</button>
+        <button type="button" class="smash smash-alt2" id="flow-key-skip">Continue with built-in writing</button>
+      </div>
+      <p class="byok-result" id="flow-key-result" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="flow-card" data-flow-step="4" hidden>
+      <h2><span class="sec-tag">4</span> Launch it</h2>
+      <p class="panel-lede">Vex generates your website and first drafts in 45 seconds. Nothing sends or publishes without your approval.</p>
+      <dl class="flow-summary">
+        <div><dt>Account</dt><dd id="flow-sum-account">—</dd></div>
+        <div><dt>Told Vex</dt><dd id="flow-sum-task">—</dd></div>
+        <div><dt>Model</dt><dd id="flow-sum-key">—</dd></div>
+      </dl>
+      <div class="byok-actions">
+        <button type="button" class="smash smash-ghost" data-flow-back>← API key</button>
+        <button type="button" class="smash smash-big" id="flow-launch">Launch my business →</button>
+      </div>
+    </div>
+  </section>
   <section class="overview reveal" id="overview" aria-label="Business overview">
     <div class="ov-head"><div><p class="eyebrow"><span class="dot"></span> Dashboard</p>
     <h2 class="ov-title">Your business, <span class="hl">running.</span></h2></div>
@@ -325,5 +417,6 @@
 <script src="clerk.js"></script>
 <script src="platform.js"></script>
 <script src="ui.js"></script>
+<script src="flow.js"></script>
 </body>
 </html>

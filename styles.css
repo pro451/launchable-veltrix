@@ -312,3 +312,55 @@ main,footer{max-width:1120px}
   .g2,.g4{transform:rotate(1deg)}
   .kpi strong{font-size:30px}
 }
+
+/* ================= Flow v4 — account gate → Tell Vex → key → launch ================= */
+body.flow-gate{padding-left:0;padding-bottom:0}
+body.flow-gate .sidebar,body.flow-gate .topbar,body.flow-gate footer{display:none}
+body.flow-gate main>*:not(.flow){display:none}
+body.flow-done .flow{display:none}
+.flow{max-width:860px;margin:0 auto;padding:44px 0 70px}
+.flow-title{font-size:clamp(48px,8.5vw,92px)}
+.flow-title .hl{background:linear-gradient(transparent 62%,var(--lime) 62%);padding:0 .08em}
+.stepper{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0;margin:30px 0 12px}
+.stepper button{width:100%;display:flex;align-items:center;gap:9px;background:var(--surface);border:var(--line);
+  border-radius:14px;padding:12px 14px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 var(--ink);
+  transition:transform .12s cubic-bezier(.34,1.8,.64,1),box-shadow .12s,background .15s;text-align:left}
+.stepper button:hover{transform:translateY(-2px)}
+.stepper button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.stepper .step-num{display:grid;place-items:center;width:28px;height:28px;flex:none;border:var(--line);
+  border-radius:50%;background:var(--bg);font-family:var(--mono);font-size:13px}
+.stepper button.current{background:var(--lime)}
+.stepper button.current .step-num{background:var(--ink);color:var(--lime)}
+.stepper button.done .step-num{background:var(--violet);color:#fff}
+.flow-progress{height:12px;border:var(--line);border-radius:999px;background:var(--surface);overflow:hidden;margin-bottom:26px}
+.flow-progress i{display:block;height:100%;width:25%;background:var(--lime);
+  transition:width .45s cubic-bezier(.22,1.2,.36,1)}
+.flow-card{background:var(--surface);border:var(--line);border-radius:24px;box-shadow:var(--shadow);
+  padding:30px;animation:pop .35s cubic-bezier(.34,1.8,.64,1)}
+.flow-card[hidden]{display:none}
+.flow-card h2{font-size:clamp(30px,4.5vw,44px);font-weight:900;margin:0 0 14px}
+.flow-card .panel{box-shadow:none;margin:18px 0}
+.flow-clerk{display:flex;justify-content:center;min-height:120px;padding:10px 0}
+.flow-clerk:empty::after{content:"Loading Clerk sign-in…";font-family:var(--mono);font-weight:700;color:var(--muted);align-self:center}
+.flow-divider{display:flex;align-items:center;gap:14px;margin:22px 0;font-family:var(--mono);
+  font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.flow-divider::before,.flow-divider::after{content:"";flex:1;border-top:2px dashed #b9b2a0}
+.flow-label{font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.13em;display:block;margin:18px 0 9px}
+#flow-task{width:100%;background:var(--bg);border:var(--line);border-radius:16px;padding:16px 18px;
+  font-size:19px;font-weight:600;box-shadow:var(--shadow);resize:vertical;font-family:var(--sans)}
+#flow-task:focus{outline:none;border-color:var(--violet);box-shadow:6px 6px 0 var(--violet)}
+.flow-select{background:var(--bg);border:var(--line);border-radius:13px;padding:12px 14px;
+  font-size:15.5px;font-weight:600;width:100%;margin-bottom:20px}
+.flow-summary{display:grid;gap:12px;margin:22px 0}
+.flow-summary div{display:flex;gap:16px;align-items:baseline;background:var(--bg);
+  border:1.5px solid var(--ink);border-radius:14px;padding:14px 16px}
+.flow-summary dt{font-family:var(--mono);font-size:11px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.16em;color:var(--muted);flex:none;width:90px}
+.flow-summary dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+@media (max-width:640px){
+  .flow{padding-top:28px}
+  .stepper{grid-template-columns:1fr 1fr}
+  .flow-card{padding:22px 18px}
+  .flow-summary div{flex-direction:column;gap:4px}
+}

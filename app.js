@@ -329,6 +329,12 @@
     else if (e.key === 'Enter') { e.preventDefault(); runPalette(palSel); }
   });
 
+  window.addEventListener('launchable:backend-auth', function () {
+    try { backendCfg = BK ? BK.load(window.localStorage) : null; } catch (e) { backendCfg = null; }
+    if (backendCfg) { $('backend-url').value = backendCfg.url; $('backend-email').value = backendCfg.email || ''; }
+    refreshBackend();
+  });
+
   renderPreview();
   vexSay(byok
     ? 'Vex here, running on your model ' + byok.model + '. Smash Launch, or tell me: make an ad, write a post, draft email, answer support.'

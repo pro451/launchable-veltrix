@@ -24,8 +24,11 @@
       function boot(){
         var clerk=new window.Clerk(publishableKey);
         clerk.load().then(function(){
+          function announce(){ try{ window.dispatchEvent(new CustomEvent('launchable:clerk',{detail:{user:clerk.user||null}})); }catch(e){} }
           if(els.userButton && clerk.user) clerk.mountUserButton(els.userButton);
-          if(els.signIn && !clerk.user) clerk.mountSignIn(els.signIn);
+          if(els.signIn && !clerk.user) clerk.mountSignIn(els.signIn,{routing:'virtual'});
+          if(clerk.addListener) clerk.addListener(function(){ announce(); });
+          announce();
           resolve(clerk);
         }).catch(reject);
       }
