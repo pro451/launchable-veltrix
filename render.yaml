@@ -3,7 +3,7 @@ services:
     name: launchable-veltrix
     runtime: node
     plan: free
-    buildCommand: "true"
+    buildCommand: npm install --omit=dev
     startCommand: node server.js
     healthCheckPath: /api/health
     envVars:
@@ -13,3 +13,7 @@ services:
         value: /tmp/launchable-db.json
       - key: CORS_ORIGIN
         value: "*"
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: launchable

@@ -1,4 +1,4 @@
-/* Launchable backend — Node stdlib only, zero dependencies.
+/* Launchable backend — Node stdlib; mongodb driver only when MONGODB_URI set.
    Auth (scrypt + HMAC tokens), projects, Vex tasks, waitlist, BYOK proxy.
    Provider keys arrive per-request in X-Provider-Key, are forwarded once to
    the chosen provider, and are NEVER stored or logged. */
@@ -7,6 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { createStore, emptyDb, loadFileDb } = require('./db.js');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 8787);
@@ -20,20 +21,22 @@ const CLERK_PUBLISHABLE_KEY = process.env.CLERK_PUBLISHABLE_KEY || 'pk_test_cXVh
 const MAX_BODY = 256 * 1024;
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 
-/* ---------------- file DB (atomic JSON) ---------------- */
-function emptyDb() { return { users: [], projects: [], tasks: [], waitlist: [], businesses: [], products: [], orders: [], integrations: [], events: [] }; }
-let db = emptyDb();
-try {
-  const raw = fs.readFileSync(DATA_FILE, 'utf8');
-  const parsed = JSON.parse(raw);
-  for (const k of Object.keys(db)) if (Array.isArray(parsed[k])) db[k] = parsed[k];
-} catch (e) { if (e.code !== 'ENOENT') console.error('db load failed, starting empty:', e.message); }
-function saveDb() {
-  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-  const tmp = DATA_FILE + '.tmp-' + process.pid;
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
-  fs.renameSync(tmp, DATA_FILE);
+/* ---------------- DB: MongoDB Atlas if MONGODB_URI, else file ---------------- */
+const store = createStore({ dataFile: DATA_FILE });
+let db = store.mode === 'file' ? loadFileDb(DATA_FILE) : emptyDb();
+let dbReady = null, dbError = null;
+function ensureDb() {
+  if (!dbReady) dbReady = (async () => {
+    if (store.mode !== 'mongodb') return;
+    const loaded = await store.load();
+    const mongoEmpty = Object.values(loaded).every(a => !a.length);
+    const seed = mongoEmpty ? loadFileDb(DATA_FILE) : null;
+    db = mongoEmpty && seed && Object.values(seed).some(a => a.length) ? seed : loaded;
+    if (db === seed) await store.save(db); // one-time file -> Atlas migration
+  })().catch(e => { dbError = e; console.error('database unavailable:', e.message); throw e; });
+  return dbReady;
 }
+async function saveDb() { await store.save(db); }
 const id = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 
@@ -162,12 +165,12 @@ async function api(req, res, url) {
   const limited = (name, limit, mins) => rateLimited(ip + ':' + name, limit, mins * 60000);
 
   if (p === '/api/health' && req.method === 'GET') {
-    return send(res, 200, { ok: true, service: 'launchable', version: '2.0.0', time: now(),
+    return send(res, 200, { ok: true, service: 'launchable', version: '2.0.0', time: now(), database: store.status(),
       counts: { users: db.users.length, projects: db.projects.length, waitlist: db.waitlist.length } });
   }
 
   if (p === '/api/config' && req.method === 'GET') {
-    return send(res, 200, { clerkPublishableKey: CLERK_PUBLISHABLE_KEY || null, auth: CLERK_PUBLISHABLE_KEY ? 'clerk-or-local' : 'local', pricing: 'free-byok' });
+    return send(res, 200, { database: store.status(), clerkPublishableKey: CLERK_PUBLISHABLE_KEY || null, auth: CLERK_PUBLISHABLE_KEY ? 'clerk-or-local' : 'local', pricing: 'free-byok' });
   }
   if (p === '/api/features' && req.method === 'GET') {
     return send(res, 200, { categories: FEATURE_CATEGORIES });
@@ -181,7 +184,7 @@ async function api(req, res, url) {
     if (password.length < 8 || password.length > 200) return send(res, 400, { error: 'Password must be 8-200 characters' });
     if (db.users.some(u => u.email === email)) return send(res, 409, { error: 'Account already exists, log in instead' });
     const user = { id: id(), email, name: clean(b.name, 80), pass: hashPassword(password), createdAt: now() };
-    db.users.push(user); saveDb();
+    db.users.push(user); await saveDb();
     return send(res, 201, { token: signToken(user), user: publicUser(user) });
   }
 
@@ -205,7 +208,7 @@ async function api(req, res, url) {
     let entry = db.waitlist.find(w => w.email === email);
     if (!entry) {
       entry = { id: id(), email, idea: clean(b.idea, 200), createdAt: now(), spot: db.waitlist.length + 1 };
-      db.waitlist.push(entry); saveDb();
+      db.waitlist.push(entry); await saveDb();
     }
     return send(res, 201, { ok: true, spot: entry.spot, total: db.waitlist.length });
   }
@@ -229,7 +232,7 @@ async function api(req, res, url) {
     if (!idea) return send(res, 400, { error: 'idea is required' });
     const project = { id: id(), userId: user.id, idea, biz: (b.biz && typeof b.biz === 'object') ? b.biz : null,
       versions: [{ v: 1, biz: (b.biz && typeof b.biz === 'object') ? b.biz : null, at: now() }], published: false, customDomain: '', createdAt: now(), updatedAt: now() };
-    db.projects.push(project); saveDb();
+    db.projects.push(project); await saveDb();
     return send(res, 201, { project });
   }
   if (p === '/api/projects' && req.method === 'GET') {
@@ -246,12 +249,12 @@ async function api(req, res, url) {
       if (typeof b.published === 'boolean') project.published = b.published;
       if (typeof b.customDomain === 'string') project.customDomain = clean(b.customDomain, 253).toLowerCase();
       if (b.restoreVersion) { const ver = (project.versions || []).find(v => v.v === Number(b.restoreVersion)); if (!ver) return send(res, 404, { error: 'Version not found' }); project.biz = ver.biz; }
-      project.updatedAt = now(); saveDb(); return send(res, 200, { project });
+      project.updatedAt = now(); await saveDb(); return send(res, 200, { project });
     }
     if (req.method === 'DELETE') {
       db.projects = db.projects.filter(x => x.id !== project.id);
       db.tasks = db.tasks.filter(t => t.projectId !== project.id);
-      saveDb(); return send(res, 200, { ok: true });
+      await saveDb(); return send(res, 200, { ok: true });
     }
   }
 
@@ -263,7 +266,7 @@ async function api(req, res, url) {
     const task = { id: id(), userId: user.id, projectId: clean(b.projectId, 80) || null, kind,
       status: ['queued','working','done','paused','failed','approved','rejected'].includes(b.status) ? b.status : 'done', title: clean(b.title,200), schedule: clean(b.schedule,80), recurring: !!b.recurring, approvalRequired: b.approvalRequired !== false, attempts: 0,
       output: clean(b.output, 8000), source: clean(b.source, 200), createdAt: now(), updatedAt: now() };
-    db.tasks.push(task); saveDb();
+    db.tasks.push(task); await saveDb();
     return send(res, 201, { task });
   }
   if (p === '/api/tasks' && req.method === 'GET') {
@@ -282,7 +285,7 @@ async function api(req, res, url) {
     if (typeof b.schedule === 'string') task.schedule = clean(b.schedule,80);
     if (typeof b.recurring === 'boolean') task.recurring = b.recurring;
     if (typeof b.output === 'string') task.output = clean(b.output, 8000);
-    task.updatedAt = now(); saveDb();
+    task.updatedAt = now(); await saveDb();
     return send(res, 200, { task });
   }
 
@@ -297,13 +300,13 @@ async function api(req, res, url) {
       const item = sanitizeItem(coll, b);
       if (item.error) return send(res, 400, { error: item.error });
       const rec = { id: id(), userId: user.id, ...item.data, createdAt: now(), updatedAt: now() };
-      db[coll].push(rec); saveDb(); return send(res, 201, { item: rec });
+      db[coll].push(rec); await saveDb(); return send(res, 201, { item: rec });
     }
     const rec = db[coll].find(x => x.id === itemId && x.userId === user.id);
     if (!rec) return send(res, 404, { error: 'Not found' });
     if (req.method === 'GET') return send(res, 200, { item: rec });
-    if (req.method === 'PATCH') { const b = await readBody(req); const item = sanitizeItem(coll, { ...rec, ...b }); if (item.error) return send(res, 400, { error: item.error }); Object.assign(rec, item.data, { updatedAt: now() }); saveDb(); return send(res, 200, { item: rec }); }
-    if (req.method === 'DELETE') { db[coll] = db[coll].filter(x => x.id !== rec.id); saveDb(); return send(res, 200, { ok: true }); }
+    if (req.method === 'PATCH') { const b = await readBody(req); const item = sanitizeItem(coll, { ...rec, ...b }); if (item.error) return send(res, 400, { error: item.error }); Object.assign(rec, item.data, { updatedAt: now() }); await saveDb(); return send(res, 200, { item: rec }); }
+    if (req.method === 'DELETE') { db[coll] = db[coll].filter(x => x.id !== rec.id); await saveDb(); return send(res, 200, { ok: true }); }
   }
   if (p === '/api/analytics' && req.method === 'GET') {
     const mine = c => db[c].filter(x => x.userId === user.id);
@@ -383,7 +386,11 @@ async function handler(req, res) {
   try {
     if (req.method === 'OPTIONS') return send(res, 204, {});
     if (url.pathname === '/health') url.pathname = '/api/health';
-    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (url.pathname.startsWith('/api/')) {
+      try { await ensureDb(); }
+      catch { return send(res, 503, { error: 'Database unavailable, check MONGODB_URI / Atlas network access', database: store.status() }); }
+      return await api(req, res, url);
+    }
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, url);
     return send(res, 405, { error: 'Method not allowed' });
   } catch (e) {
@@ -393,6 +400,6 @@ async function handler(req, res) {
 const server = http.createServer(handler);
 
 if (require.main === module) {
-  server.listen(PORT, () => console.log('Launchable backend on :' + PORT + ' data=' + DATA_FILE));
+  server.listen(PORT, () => console.log('Launchable backend on :' + PORT + ' db=' + store.mode + (store.mode==='file' ? ' data=' + DATA_FILE : '')));
 }
-module.exports = { server, handler, providerUrlAllowed, hashPassword, verifyPassword, sanitizeItem, FEATURE_CATEGORIES, CLERK_PUBLISHABLE_KEY };
+module.exports = { server, handler, store, ensureDb, getDb: () => db, providerUrlAllowed, hashPassword, verifyPassword, sanitizeItem, FEATURE_CATEGORIES, CLERK_PUBLISHABLE_KEY };
