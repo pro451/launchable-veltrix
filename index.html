@@ -13,7 +13,7 @@
 <header class="topbar">
   <a class="logo" href="#top" aria-label="Launchable home"><span class="logo-mark">L!</span> Launchable</a>
   <nav class="topnav" aria-label="Sections">
-    <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Your key</a>
+    <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Your key</a><a href="#backend">Backend</a>
   </nav>
   <div class="top-actions">
     <span class="key-pill" id="key-pill" title="BYOK status">Demo mode · no key</span>
@@ -71,7 +71,7 @@
       <h2><span class="sec-tag">KEY</span> Bring your own API key</h2>
       <span class="status-chip" id="byok-status">Demo mode</span>
     </div>
-    <p class="panel-lede">Any OpenAI-compatible key works. It is saved <strong>only in this browser</strong> (localStorage) and sent <strong>only to the base URL you pick</strong> as an Authorization header. Launchable has no server here to receive it. Clear it any time.</p>
+    <p class="panel-lede">Any OpenAI-compatible key works. It is saved <strong>only in this browser</strong> (localStorage) and sent <strong>only to the base URL you pick</strong> as an Authorization header. Direct mode sends it nowhere else; optional backend proxy mode sends it per request to your own backend, which never stores it. Clear it any time.</p>
     <form id="byok-form" class="byok-grid" autocomplete="off">
       <label>Provider
         <select id="byok-provider"></select>
@@ -145,6 +145,33 @@
     </div>
   </section>
 
+  <section class="panel" id="backend" aria-label="Optional backend account">
+    <div class="panel-head">
+      <h2><span class="sec-tag">API</span> Backend account</h2>
+      <span class="status-chip" id="backend-status">Local demo · no backend</span>
+    </div>
+    <p class="panel-lede">Optional. Point Launchable at your own backend to save projects and Vex drafts, join the waitlist, and proxy BYOK calls past provider CORS. No URL = everything stays in this browser, exactly like before.</p>
+    <form id="backend-form" class="byok-grid" autocomplete="off">
+      <label>Backend URL
+        <input id="backend-url" type="url" inputmode="url" placeholder="https://your-launchable.onrender.com" spellcheck="false">
+      </label>
+      <label>Email
+        <input id="backend-email" type="email" placeholder="you@example.com" autocomplete="username">
+      </label>
+      <label>Password
+        <input id="backend-password" type="password" placeholder="8+ characters" autocomplete="current-password">
+      </label>
+      <div class="byok-actions">
+        <button type="submit" class="smash" id="backend-login">Log in</button>
+        <button type="button" class="smash smash-alt" id="backend-signup">Create account</button>
+        <button type="button" class="smash smash-alt2" id="backend-waitlist">Join waitlist</button>
+        <button type="button" class="smash smash-danger" id="backend-clear">Disconnect</button>
+      </div>
+      <p class="byok-result" id="backend-result" role="status" aria-live="polite"></p>
+    </form>
+    <p class="fineprint">When logged in, launches save the project and finished Vex drafts to your backend, and model calls go browser → your backend → your provider with the key sent per request (server never stores it). Only connect a backend you trust. Passwords are hashed server-side; session token stays in this browser.</p>
+  </section>
+
   <section class="panel limits" aria-label="Honest limits">
     <h2><span class="sec-tag">03</span> What this is not</h2>
     <ul>
@@ -170,6 +197,7 @@
 
 <script src="generator.js"></script>
 <script src="byok.js"></script>
+<script src="backend.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

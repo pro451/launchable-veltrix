@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: launchable-veltrix
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: DATA_FILE
+        value: /tmp/launchable-db.json
+      - key: CORS_ORIGIN
+        value: "*"

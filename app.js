@@ -3,11 +3,24 @@
    browser to the provider base URL the user chose, with their key. */
 (function () {
   'use strict';
-  var G = window.LaunchableGen, B = window.LaunchableBYOK;
+  var G = window.LaunchableGen, B = window.LaunchableBYOK, BK = window.LaunchableBackend;
   var biz = G.generate('sell bananas to the world');
   var taskSeq = 0, timerId = null, deadline = 0, launched = false;
   var byok = null;
   try { byok = B.loadConfig(window.localStorage); } catch (e) { byok = null; }
+  var backendCfg = null, backend = null, currentProjectId = null;
+  try { backendCfg = BK ? BK.load(window.localStorage) : null; } catch (e) { backendCfg = null; }
+  function refreshBackend() {
+    backend = (BK && backendCfg) ? BK.makeClient(backendCfg) : null;
+    var el = $('backend-status'); if (!el) return;
+    if (backendCfg && backendCfg.token) { el.textContent = 'Backend on · ' + backendCfg.email; el.classList.add('on'); }
+    else if (backendCfg) { el.textContent = 'Backend set · log in'; el.classList.remove('on'); }
+    else { el.textContent = 'Local demo · no backend'; el.classList.remove('on'); }
+  }
+  function backendChat(messages, maxTokens) {
+    if (backend && backendCfg.token) return backend.byokChat(byok, messages, { maxTokens: maxTokens });
+    return B.chat(byok, messages, null, { maxTokens: maxTokens });
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -48,6 +61,11 @@
   }
   function launch(idea) {
     biz = G.generate(idea); renderPreview(); resetSteps(); startTimer(); hitStep('idea');
+    currentProjectId = null;
+    if (backend && backendCfg.token) {
+      backend.saveProject(idea, biz).then(function (r) { currentProjectId = r.project.id; })
+        .catch(function (err) { vexSay('Backend save failed (' + err.message + ') — demo continues locally.'); });
+    }
     $('timer-note').textContent = 'Clock running. Vex is on it' + (byok ? ' with your model.' : ' in demo mode.');
     setTimeout(function () { hitStep('site'); }, 500);
     setTimeout(function () { addTask('ad'); }, 1100);
@@ -68,6 +86,9 @@
     card.innerHTML = '<span class="card-kind">' + esc(meta.channel) + ' · ' + esc(meta.label) + '</span>' +
       '<p>' + esc(text) + '</p><span class="stamp">DRAFT — APPROVE</span>' +
       '<span class="src">' + esc(source) + '</span>';
+    if (backend && backendCfg.token) {
+      backend.saveTask({ kind: kind, projectId: currentProjectId, status: 'done', output: text, source: source }).catch(function () {});
+    }
     if (kind === 'ad') hitStep('ad');
     if (kind === 'social') hitStep('post');
   }
@@ -87,7 +108,7 @@
       var iv = setInterval(function () { pct = Math.min(92, pct + 14); bar.style.width = pct + '%'; }, 260);
       function done(text, source) { clearInterval(iv); bar.style.width = '100%'; setTimeout(function () { finishCard(card, kind, text, source); }, 220); }
       if (byok) {
-        B.chat(byok, B.taskPrompt(kind, bizSnapshot), null, { maxTokens: 420 }).then(function (text) {
+        backendChat(B.taskPrompt(kind, bizSnapshot), 420).then(function (text) {
           done(text, 'Written by your model: ' + byok.model + ' · draft only, not sent');
         }).catch(function (err) {
           done(G.taskOutput(kind, bizSnapshot), 'Demo fallback — your provider call failed: ' + err.message);
@@ -181,6 +202,42 @@
     refreshByokUI();
   })();
 
+  /* ---------- backend panel ---------- */
+  (function initBackend() {
+    if (!BK || !$('backend-form')) return;
+    if (backendCfg) { $('backend-url').value = backendCfg.url; $('backend-email').value = backendCfg.email || ''; }
+    function result(t, ok) { var el = $('backend-result'); el.textContent = t; el.className = 'byok-result ' + (ok ? 'ok' : 'err'); }
+    function readCfg() {
+      var url = BK.normalizeUrl($('backend-url').value);
+      if (!url) { result('Backend URL must be https:// (http only for localhost).', false); return null; }
+      return { url: url, token: (backendCfg && backendCfg.url === url) ? backendCfg.token : '', email: $('backend-email').value.trim() };
+    }
+    function auth(mode) {
+      var cfg = readCfg(); if (!cfg) return;
+      var client = BK.makeClient(cfg);
+      client[mode](cfg.email, $('backend-password').value).then(function (r) {
+        backendCfg = { url: cfg.url, token: r.token, email: r.user.email };
+        BK.save(window.localStorage, backendCfg); refreshBackend();
+        $('backend-password').value = '';
+        result((mode === 'signup' ? 'Account created. ' : 'Logged in. ') + 'Projects and Vex drafts now save to your backend.', true);
+        vexSay('Backend connected as ' + r.user.email + '. Launches and drafts save there now.');
+      }).catch(function (err) { result(err.message, false); });
+    }
+    $('backend-form').addEventListener('submit', function (e) { e.preventDefault(); auth('login'); });
+    $('backend-signup').addEventListener('click', function () { auth('signup'); });
+    $('backend-waitlist').addEventListener('click', function () {
+      var cfg = readCfg(); if (!cfg) return;
+      BK.makeClient(cfg).joinWaitlist(cfg.email, $('idea-input').value).then(function (r) {
+        result('Waitlist spot #' + r.spot + ' of ' + r.total + '.', true);
+      }).catch(function (err) { result(err.message, false); });
+    });
+    $('backend-clear').addEventListener('click', function () {
+      try { BK.clear(window.localStorage); } catch (e) {}
+      backendCfg = null; refreshBackend(); result('Disconnected. Local demo mode.', true);
+    });
+    refreshBackend();
+  })();
+
   /* ---------- wiring ---------- */
   $('idea-form').addEventListener('submit', function (e) { e.preventDefault(); launch($('idea-input').value); });
   document.querySelectorAll('.chip').forEach(function (chip) {
@@ -196,10 +253,10 @@
     var reply = G.vexReply(text, biz);
     if (reply.task) { setTimeout(function () { vexSay(reply.text); addTask(reply.task); }, 350); return; }
     if (byok && !/price|pricing|cost|hello|hi|hey/.test(text.toLowerCase())) {
-      B.chat(byok, [
+      backendChat([
         { role: 'system', content: 'You are Vex, AI employee in Launchable for ' + biz.name + '. Answer in under 60 words. Drafts only; never claim anything was sent or published.' },
         { role: 'user', content: text }
-      ], null, { maxTokens: 220 }).then(vexSay).catch(function () { vexSay(reply.text); });
+      ], 220).then(vexSay).catch(function () { vexSay(reply.text); });
     } else setTimeout(function () { vexSay(reply.text); }, 350);
   });
   $('device-toggle').addEventListener('click', function () {
