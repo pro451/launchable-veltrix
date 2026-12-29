@@ -3,121 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launchable — Idea in. Business out. | Veltrix Solutions</title>
-<meta name="description" content="Launchable by Veltrix Solutions: type one idea, get a generated business website preview and Vex, a demo AI employee drafting ads, social, email and support. Local demo, nothing published.">
+<title>Launchable — Smash idea. Get business. | Veltrix Solutions</title>
+<meta name="description" content="Launchable by Veltrix Solutions: type one idea, get a website preview and Vex, your AI employee. Bring your own API key — any OpenAI-compatible provider. Key stays in your browser.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="masthead">
-  <div class="mast-row">
-    <span class="mast-brand">LAUNCHABLE</span>
-    <span class="mast-meta">by Veltrix Solutions</span>
-    <span class="mast-meta mast-right">Demo edition &middot; No. 001</span>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="logo" href="#top" aria-label="Launchable home"><span class="logo-mark">L!</span> Launchable</a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#site">Website</a><a href="#vex">Vex</a><a href="#byok">Your key</a>
+  </nav>
+  <div class="top-actions">
+    <span class="key-pill" id="key-pill" title="BYOK status">Demo mode · no key</span>
+    <button type="button" class="smash smash-small" id="palette-btn">⌘K Commands</button>
   </div>
-  <div class="rule-thick"></div>
-  <p class="demo-strip"><strong>Honest demo:</strong> everything runs locally in your browser. No real website is published, no ad is launched, no email or post is sent, no payment is taken.</p>
 </header>
 
-<main>
-  <!-- TIMER PITCH -->
-  <section class="pitch" aria-label="45 second pitch">
-    <div class="pitch-copy">
-      <p class="kicker">The 45-second pitch</p>
-      <h1>Idea in.<br><span class="red">Business out.</span></h1>
-      <p class="lede">Type one sentence. Launchable builds the website preview. Vex, your AI employee, drafts the ads, posts, email and support. Before the timer dies.</p>
+<main id="top">
+  <section class="hero" aria-label="45 second pitch">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> Veltrix Solutions · 45-second launch</p>
+      <h1>Smash idea.<br><span class="hl">Get business.</span></h1>
+      <p class="lede">One sentence in. Website preview out. Vex drafts the ad, post, email and support — with <strong>your own API key</strong>, any provider, or free demo mode.</p>
       <form id="idea-form" class="idea-form">
         <label for="idea-input">Your idea, one sentence</label>
         <div class="idea-row">
           <input id="idea-input" type="text" value="sell bananas to the world" maxlength="90" autocomplete="off">
-          <button type="submit" id="launch-btn">Launch it</button>
+          <button type="submit" class="smash smash-big" id="launch-btn">Launch it →</button>
         </div>
         <div class="chips" role="group" aria-label="Example ideas">
-          <button type="button" class="chip" data-idea="sell bananas to the world">Bananas</button>
+          <button type="button" class="chip" data-idea="sell bananas to the world">🍌 Bananas</button>
           <button type="button" class="chip" data-idea="a coffee bakery for early risers">Bakery</button>
           <button type="button" class="chip" data-idea="dog training coach in my city">Dog coach</button>
           <button type="button" class="chip" data-idea="an ai agent security tool">AI tool</button>
         </div>
       </form>
+      <ul class="hero-points">
+        <li><strong>BYOK</strong> OpenAI · OpenRouter · Groq · Ollama · any compatible</li>
+        <li><strong>Private</strong> key stored only in this browser</li>
+        <li><strong>Drafts only</strong> nothing sends without your approval</li>
+      </ul>
     </div>
-    <div class="timer-box" aria-label="Pitch timer">
-      <div class="timer-label">TIME TO LAUNCH</div>
+
+    <aside class="timer-card" aria-label="Pitch timer">
+      <div class="timer-head"><span>TIME TO LAUNCH</span><span class="live-dot" aria-hidden="true"></span></div>
       <div class="timer" id="timer">45.00</div>
+      <div class="timer-bar"><i id="timer-fill"></i></div>
       <ol class="pitch-steps" id="pitch-steps">
-        <li data-step="idea">Idea received</li>
-        <li data-step="site">Website generated</li>
-        <li data-step="ad">First ad drafted</li>
-        <li data-step="post">First post written</li>
-        <li data-step="done">Business open</li>
+        <li data-step="idea"><span class="step-box"></span>Idea received</li>
+        <li data-step="site"><span class="step-box"></span>Website generated</li>
+        <li data-step="ad"><span class="step-box"></span>First ad drafted</li>
+        <li data-step="post"><span class="step-box"></span>First post written</li>
+        <li data-step="done"><span class="step-box"></span>Business open</li>
       </ol>
-      <p class="timer-note" id="timer-note">Press Launch it. The clock is not your friend.</p>
-    </div>
+      <p class="timer-note" id="timer-note">Hit Launch. Beat the clock.</p>
+    </aside>
   </section>
 
-  <!-- GENERATED SITE -->
-  <section class="stage" aria-label="Generated website preview">
-    <div class="stage-head">
-      <h2><span class="sec-no">01</span> The website</h2>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">
+    <span>IDEA → WEBSITE → AD → POST → EMAIL → SUPPORT → OPEN&nbsp;·&nbsp;</span><span>IDEA → WEBSITE → AD → POST → EMAIL → SUPPORT → OPEN&nbsp;·&nbsp;</span>
+  </div></div>
+
+  <section class="panel" id="byok" aria-label="Bring your own API key">
+    <div class="panel-head">
+      <h2><span class="sec-tag">KEY</span> Bring your own API key</h2>
+      <span class="status-chip" id="byok-status">Demo mode</span>
+    </div>
+    <p class="panel-lede">Any OpenAI-compatible key works. It is saved <strong>only in this browser</strong> (localStorage) and sent <strong>only to the base URL you pick</strong> as an Authorization header. Launchable has no server here to receive it. Clear it any time.</p>
+    <form id="byok-form" class="byok-grid" autocomplete="off">
+      <label>Provider
+        <select id="byok-provider"></select>
+      </label>
+      <label>Base URL
+        <input id="byok-base" type="url" inputmode="url" placeholder="https://api.openai.com/v1" spellcheck="false">
+      </label>
+      <label>Model
+        <input id="byok-model" type="text" placeholder="gpt-4o-mini" spellcheck="false">
+      </label>
+      <label>API key
+        <span class="key-row">
+          <input id="byok-key" type="password" placeholder="sk-…" spellcheck="false" autocomplete="off">
+          <button type="button" class="smash smash-small smash-ghost" id="byok-show">Show</button>
+        </span>
+      </label>
+      <div class="byok-actions">
+        <button type="submit" class="smash" id="byok-save">Save key in browser</button>
+        <button type="button" class="smash smash-alt" id="byok-test">Test connection</button>
+        <button type="button" class="smash smash-danger" id="byok-clear">Clear key</button>
+      </div>
+      <p class="hint" id="byok-hint"></p>
+      <p class="byok-result" id="byok-result" role="status" aria-live="polite"></p>
+    </form>
+    <p class="fineprint">Honest limits: browser calls need the provider to allow CORS. OpenRouter and local Ollama usually work; some providers block browsers — then Vex falls back to demo drafts and tells you. Your provider may charge your account per token; test uses a tiny reply. Never paste a key into a site you do not trust — check the base URL before saving.</p>
+  </section>
+
+  <section class="panel" id="site" aria-label="Generated website preview">
+    <div class="panel-head">
+      <h2><span class="sec-tag">01</span> The website</h2>
       <div class="stage-tools">
         <span class="slug" id="site-slug">preview</span>
-        <button type="button" id="device-toggle">Phone view</button>
-        <button type="button" id="download-btn">Download HTML</button>
+        <button type="button" class="smash smash-small smash-ghost" id="device-toggle">Phone view</button>
+        <button type="button" class="smash smash-small" id="download-btn">Download HTML</button>
       </div>
     </div>
     <div class="preview-wrap" id="preview-wrap">
       <article class="preview" id="preview" aria-live="polite"></article>
     </div>
-    <p class="fineprint">Preview only &mdash; generated from templates on this page. Download gives you a standalone HTML file of this preview; hosting and a domain are not included in the demo.</p>
+    <p class="fineprint">Preview only — template-generated on this page. Download is a standalone HTML file; domain and hosting are not included.</p>
   </section>
 
-  <!-- VEX -->
-  <section class="vex" aria-label="Vex, the AI employee">
-    <div class="stage-head">
-      <h2><span class="sec-no">02</span> Vex, your AI employee</h2>
-      <span class="vex-status" id="vex-status">On shift &middot; drafts only</span>
+  <section class="panel" id="vex" aria-label="Vex, the AI employee">
+    <div class="panel-head">
+      <h2><span class="sec-tag">02</span> Vex, your AI employee</h2>
+      <span class="status-chip" id="vex-status">On shift · drafts only</span>
     </div>
     <div class="vex-grid">
-      <div class="board-wrap">
+      <div>
         <div class="task-buttons" role="group" aria-label="Assign Vex a task">
-          <button type="button" data-task="ad">Draft an ad</button>
-          <button type="button" data-task="social">Write a post</button>
-          <button type="button" data-task="email">Draft email</button>
-          <button type="button" data-task="support">Answer support</button>
+          <button type="button" class="smash" data-task="ad">Draft an ad</button>
+          <button type="button" class="smash smash-alt" data-task="social">Write a post</button>
+          <button type="button" class="smash smash-alt2" data-task="email">Draft email</button>
+          <button type="button" class="smash smash-ghost" data-task="support">Answer support</button>
         </div>
         <div class="board" id="board">
           <div class="col" data-col="queued"><h3>Queued</h3><div class="cards"></div></div>
           <div class="col" data-col="working"><h3>Vex working</h3><div class="cards"></div></div>
-          <div class="col" data-col="done"><h3>Done &mdash; approve</h3><div class="cards"></div></div>
+          <div class="col" data-col="done"><h3>Done — approve</h3><div class="cards"></div></div>
         </div>
-        <p class="fineprint">Simulated work. Every output is a draft for your approval; in this demo nothing is posted, sent or spent.</p>
+        <p class="fineprint" id="vex-mode-note">Demo mode: deterministic drafts, no network. Add your key above and Vex writes with your model instead.</p>
       </div>
       <div class="chat-wrap">
-        <h3 class="chat-title">Text Vex</h3>
+        <h3>Text Vex <span class="chat-badge" id="chat-badge">demo brain</span></h3>
         <div class="chat" id="chat" aria-live="polite"></div>
         <form id="chat-form" class="chat-form">
-          <input id="chat-input" type="text" placeholder="make an ad" maxlength="120" autocomplete="off" aria-label="Message Vex">
-          <button type="submit">Send</button>
+          <input id="chat-input" type="text" placeholder="make an ad" maxlength="200" autocomplete="off" aria-label="Message Vex">
+          <button type="submit" class="smash smash-small">Send</button>
         </form>
       </div>
     </div>
   </section>
 
-  <section class="limits" aria-label="Demo limits">
-    <h2><span class="sec-no">03</span> What this demo is not</h2>
+  <section class="panel limits" aria-label="Honest limits">
+    <h2><span class="sec-tag">03</span> What this is not</h2>
     <ul>
-      <li>Not a real AI model &mdash; templates and deterministic rules, running offline.</li>
-      <li>Not published &mdash; no domain, hosting, ads account, inbox or social account is connected.</li>
-      <li>Not a store &mdash; prices are placeholders, checkout does not exist here.</li>
-      <li>Real version needs: domain, hosting, connected accounts, your approval on every send, and an adult account holder for payments and ad accounts.</li>
+      <li><strong>Not published</strong> — no domain, hosting, ads account, inbox or social account is connected.</li>
+      <li><strong>Not a store</strong> — prices are placeholders, checkout does not exist here.</li>
+      <li><strong>BYOK is real, billing is yours</strong> — model calls go from your browser to your provider and may cost your account tokens.</li>
+      <li>Real launch needs domain, hosting, connected accounts, approval on every send, and an adult account holder for payments and ad accounts.</li>
     </ul>
   </section>
 </main>
 
 <footer>
-  <div class="rule-thick"></div>
-  <p><strong>LAUNCHABLE</strong> by Veltrix Solutions &middot; Founder: Hanshik Raj Nagula &middot; Original demo, built locally. Not affiliated with any other launch platform.</p>
+  <p><strong>Launchable</strong> by Veltrix Solutions · Founder: Hanshik Raj Nagula · Original product. Press <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> anywhere.</p>
 </footer>
 
+<div class="palette-backdrop" id="palette" hidden>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <input id="palette-input" type="text" placeholder="Type a command… launch, ad, post, email, key, phone" autocomplete="off">
+    <ul id="palette-list"></ul>
+    <p class="palette-foot">↑↓ move · Enter run · Esc close</p>
+  </div>
+</div>
+
 <script src="generator.js"></script>
+<script src="byok.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
