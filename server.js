@@ -364,7 +364,7 @@ async function api(req, res, url) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8' };
-const STATIC_OK = new Set(['index.html', 'styles.css', 'app.js', 'byok.js', 'generator.js', 'backend.js', 'platform.js', 'clerk.js', 'flow.js', 'ui.js', 'workspace.js', 'README.md']);
+const STATIC_OK = new Set(['index.html', 'styles.css', 'app.js', 'byok.js', 'generator.js', 'backend.js', 'platform.js', 'clerk.js', 'flow.js', 'ui.js', 'workspace.js', 'README.md', 'alternative.html', 'premium-effects.css', 'premium-effects.js']);
 function serveStatic(req, res, url) {
   let name = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
   if (!STATIC_OK.has(name)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
